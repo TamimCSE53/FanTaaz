@@ -100,6 +100,25 @@ export default function OrdersPage() {
     }
   };
 
+  const handleDeleteOrder = async (order) => {
+    if (!window.confirm(`Delete order ${order.orderNumber}? This cannot be undone.`)) {
+      return;
+    }
+    const id = getId(order);
+    setError('');
+    setNotice('');
+    setBusyId(id);
+    try {
+      await ordersApi.deleteAdminOrder(id);
+      setOrders((prev) => prev.filter((o) => getId(o) !== id));
+      setNotice(`Order ${order.orderNumber} deleted.`);
+    } catch (err) {
+      setError(err?.message || 'Failed to delete order.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const visible =
     filter === 'all'
       ? orders
@@ -306,6 +325,14 @@ export default function OrdersPage() {
                         {isBusy ? 'Updating...' : 'Mark as Delivered'}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleDeleteOrder(order)}
+                      className={btnDanger}
+                    >
+                      {isBusy ? 'Working...' : 'Delete'}
+                    </button>
                   </div>
                 </div>
               </article>

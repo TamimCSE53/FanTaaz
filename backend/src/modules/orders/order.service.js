@@ -285,3 +285,15 @@ export const payUserOrder = async (
 
   return order.toJSON();
 };
+
+export const deleteOrder = async (idOrNumber) => {
+  const order = await findOrderByIdOrNumber(idOrNumber);
+  if (order.status === ORDER_STATUS.PROCESSING) {
+    await restoreStock(order.items ?? []);
+  }
+  await Order.deleteOne({ _id: order._id });
+  return {
+    deletedId: order._id.toString(),
+    orderNumber: order.orderNumber,
+  };
+};

@@ -49,3 +49,8 @@ export const updatePaymentStatus = asyncHandler(async (req, res) => {
   );
   res.status(200).json({ success: true, data: { order } });
 });
+
+export const remove = asyncHandler(async (req, res) => {
+  const result = await orderService.deleteOrder(req.params.id);
+  res.status(200).json({ success: true, data: result });
+});

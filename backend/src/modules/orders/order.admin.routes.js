@@ -17,5 +17,6 @@ router.patch(
   validate({ body: updatePaymentStatusSchema }),
   controller.updatePaymentStatus
 );
+router.delete('/:id', controller.remove);
 
 export default router;

@@ -5,8 +5,10 @@ import http from 'node:http';
 import app from '../src/app.js';
 import { ALLOWED_STATUS_TRANSITIONS, ORDER_STATUS } from '../src/constants/orderStatus.js';
 import { Order } from '../src/models/Order.js';
+import { Product } from '../src/models/Product.js';
 import { User } from '../src/models/User.js';
 import {
+  deleteOrder,
   payUserOrder,
   trackOrderPublic,
   updateOrderPaymentStatus,
@@ -203,4 +205,48 @@ test('Health and API root endpoints respond with standard envelope', async () =>
   } finally {
     await new Promise((r) => server.close(r));
   }
+});
+
+test('deleteOrder deletes order and restores stock only for processing orders', async (t) => {
+  const stockUpdates = [];
+  const deletedFilters = [];
+
+  t.mock.method(Product, 'updateOne', async (filter, update) => {
+    stockUpdates.push({ filter, update });
+    return { modifiedCount: 1 };
+  });
+  t.mock.method(Order, 'deleteOne', async (filter) => {
+    deletedFilters.push(filter);
+    return { deletedCount: 1 };
+  });
+
+  const processingOrder = {
+    _id: '507f1f77bcf86cd799439081',
+    orderNumber: 'WE-DEL-01',
+    status: ORDER_STATUS.PROCESSING,
+    items: [{ product: 'prod-1', qty: 2 }],
+  };
+  const deliveredOrder = {
+    _id: '507f1f77bcf86cd799439082',
+    orderNumber: 'WE-DEL-02',
+    status: ORDER_STATUS.DELIVERED,
+    items: [{ product: 'prod-2', qty: 3 }],
+  };
+
+  let currentOrder = processingOrder;
+  t.mock.method(Order, 'findOne', async () => currentOrder);
+
+  const res1 = await deleteOrder('WE-DEL-01');
+  assert.deepEqual(res1, { deletedId: '507f1f77bcf86cd799439081', orderNumber: 'WE-DEL-01' });
+  assert.equal(stockUpdates.length, 1);
+  assert.deepEqual(stockUpdates[0].update, { $inc: { stock: 2 } });
+
+  currentOrder = deliveredOrder;
+  const res2 = await deleteOrder('WE-DEL-02');
+  assert.deepEqual(res2, { deletedId: '507f1f77bcf86cd799439082', orderNumber: 'WE-DEL-02' });
+  assert.equal(stockUpdates.length, 1);
+  assert.deepEqual(deletedFilters, [
+    { _id: '507f1f77bcf86cd799439081' },
+    { _id: '507f1f77bcf86cd799439082' },
+  ]);
 });

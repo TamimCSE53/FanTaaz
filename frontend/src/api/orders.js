@@ -72,3 +72,9 @@ export const updateAdminOrderPaymentStatus = async (id, paymentStatus) => {
   });
   return normalizeOrder(data.order);
 };
+
+export const deleteAdminOrder = (id) =>
+  apiRequest(`/api/admin/orders/${id}`, {
+    method: 'DELETE',
+    auth: 'admin',
+  });
