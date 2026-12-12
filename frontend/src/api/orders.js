@@ -34,6 +34,15 @@ export const cancelOrder = async (id) => {
   return normalizeOrder(data.order);
 };
 
+export const payOrder = async (id, payload) => {
+  const data = await apiRequest(`/api/orders/${id}/pay`, {
+    method: 'PATCH',
+    body: payload,
+    auth: 'customer',
+  });
+  return normalizeOrder(data.order);
+};
+
 export const trackOrder = async (orderNumber) => {
   const clean = encodeURIComponent(String(orderNumber).trim());
   const data = await apiRequest(`/api/orders/track/${clean}`);

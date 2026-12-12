@@ -2,6 +2,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import * as ordersApi from '../api/orders';
+import OrderPaymentBox from '../components/OrderPaymentBox';
 import { useAuth } from '../context/AuthContext';
 import { ADMIN_BASE, adminRoute } from '../utils/adminPath';
 import { getId, money } from '../utils/format';
@@ -546,6 +547,15 @@ export default function ProfilePage() {
                           </li>
                         ))}
                       </ul>
+
+                      <OrderPaymentBox
+                        order={order}
+                        onUpdated={(updated) =>
+                          setOrders((prev) =>
+                            prev.map((o) => (getId(o) === id ? updated : o))
+                          )
+                        }
+                      />
 
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
                         <span>

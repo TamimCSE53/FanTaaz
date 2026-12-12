@@ -1,6 +1,7 @@
 // src/pages/CheckoutPage.jsx
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import OrderPaymentBox from '../components/OrderPaymentBox';
 import { useAuth } from '../context/AuthContext';
 import { useCart, FREE_SHIPPING_OVER } from '../context/CartContext';
 import { getId, money, priceAfterDiscount } from '../utils/format';
@@ -37,7 +38,7 @@ function Field({ label, className = '', children }) {
   );
 }
 
-function OrderSuccess({ order }) {
+function OrderSuccess({ order, onOrderUpdated }) {
   return (
     <div className="mx-auto max-w-lg rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl shadow-slate-900/5 sm:p-10">
       <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
@@ -53,8 +54,24 @@ function OrderSuccess({ order }) {
         </span>{' '}
         is being processed.
       </p>
-      <p className="mt-4 text-lg font-bold text-slate-900">Total: {money(order?.total)}</p>
+      <p className="mt-4 text-lg font-bold text-slate-900">
+        Total: {money(order?.total)} ·{' '}
+        <span className="text-sm font-semibold capitalize text-slate-600">
+          Payment: {order?.paymentStatus || 'pending'}
+        </span>
+      </p>
+
+      <div className="mt-4 text-left">
+        <OrderPaymentBox order={order} onUpdated={onOrderUpdated} />
+      </div>
+
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <Link
+          to="/profile"
+          className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-700 hover:text-blue-700"
+        >
+          View in Profile
+        </Link>
         <Link
           to="/"
           className="rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/25 transition hover:from-blue-800 hover:to-indigo-800"
@@ -107,7 +124,7 @@ export default function CheckoutPage() {
   }
 
   if (!isLoggedIn) return <Navigate to="/login" replace />;
-  if (placed) return <OrderSuccess order={placed} />;
+  if (placed) return <OrderSuccess order={placed} onOrderUpdated={setPlaced} />;
   if (!items.length) return <Navigate to="/cart" replace />;
 
   const setA = (key) => (e) => setAddress((a) => ({ ...a, [key]: e.target.value }));

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { trackOrder } from '../api/orders';
+import OrderPaymentBox from '../components/OrderPaymentBox';
 import { FREE_SHIPPING_OVER, SHIPPING_FEE } from '../context/CartContext';
 import { money } from '../utils/format';
 
@@ -182,6 +183,18 @@ export default function SupportPage({ topic }) {
                       <span>{money(match.total)}</span>
                     </div>
                   </div>
+
+                  <OrderPaymentBox
+                    order={match}
+                    onUpdated={(updated) =>
+                      setMatch((prev) => ({
+                        ...prev,
+                        paymentMethod: updated.paymentMethod,
+                        paymentStatus: updated.paymentStatus,
+                        paidAmount: updated.paidAmount,
+                      }))
+                    }
+                  />
                 </div>
               ) : (
                 <p className="text-slate-600">

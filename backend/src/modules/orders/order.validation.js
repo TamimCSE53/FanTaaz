@@ -35,3 +35,22 @@ export const updatePaymentStatusSchema = z.object({
 export const listOrdersQuerySchema = z.object({
   status: z.enum(Object.values(ORDER_STATUS)).optional(),
 });
+
+export const payOrderSchema = z
+  .object({
+    paymentMethod: z.enum(['card', 'bkash', 'qr'], {
+      message: 'Choose card, bkash, or qr to pay online.',
+    }),
+    paidAmount: z.coerce.number().min(0).optional(),
+    paymentRef: z.string().trim().max(120).optional().default(''),
+    bkashNumber: z.string().trim().optional(),
+    cardLast4: z.string().trim().regex(/^\d{4}$/).optional(),
+  })
+  .refine((d) => d.paymentMethod !== 'qr' || Number(d.paidAmount) > 0, {
+    message: 'Enter the paid amount after scanning the QR code.',
+    path: ['paidAmount'],
+  })
+  .refine(
+    (d) => d.paymentMethod !== 'bkash' || /^01\d{9}$/.test(String(d.bkashNumber ?? '').trim()),
+    { message: 'Enter a valid bKash number (01XXXXXXXXX).', path: ['bkashNumber'] }
+  );

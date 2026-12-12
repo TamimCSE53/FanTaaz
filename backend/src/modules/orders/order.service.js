@@ -235,3 +235,44 @@ export const updateOrderPaymentStatus = async (idOrNumber, paymentStatus) => {
   await order.save();
   return order.toJSON();
 };
+
+export const payUserOrder = async (
+  userId,
+  idOrNumber,
+  { paymentMethod, paidAmount = 0, paymentRef = '', bkashNumber = '', cardLast4 = '' }
+) => {
+  const order = await findOrderByIdOrNumber(idOrNumber);
+  if (order.user.toString() !== userId.toString()) {
+    throw ApiError.forbidden('You do not have access to this order.');
+  }
+  if (order.status === ORDER_STATUS.CANCELLED) {
+    throw ApiError.badRequest('Cancelled orders cannot be paid.');
+  }
+  if (order.paymentStatus === 'paid') {
+    throw ApiError.badRequest('This order is already paid.');
+  }
+
+  order.paymentMethod = paymentMethod;
+
+  if (paymentMethod === 'qr') {
+    order.paidAmount = Number(paidAmount) || 0;
+    order.paymentRef = String(paymentRef || '').trim();
+    order.paymentStatus = 'pending';
+    await order.save();
+
+    const customer = await User.findById(userId).select('name email');
+    await notifyAdminPayment(customer, order);
+  } else {
+    order.paidAmount = order.total;
+    order.paymentStatus = 'paid';
+    order.paymentRef =
+      paymentMethod === 'bkash'
+        ? `BKASH ${bkashNumber}`
+        : cardLast4
+          ? `CARD ****${cardLast4}`
+          : String(paymentRef || 'CARD').trim();
+    await order.save();
+  }
+
+  return order.toJSON();
+};

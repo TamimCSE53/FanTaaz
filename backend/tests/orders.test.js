@@ -5,12 +5,14 @@ import http from 'node:http';
 import app from '../src/app.js';
 import { ALLOWED_STATUS_TRANSITIONS, ORDER_STATUS } from '../src/constants/orderStatus.js';
 import { Order } from '../src/models/Order.js';
+import { User } from '../src/models/User.js';
 import {
+  payUserOrder,
   trackOrderPublic,
   updateOrderPaymentStatus,
   updateOrderStatus,
 } from '../src/modules/orders/order.service.js';
-import { createOrderSchema } from '../src/modules/orders/order.validation.js';
+import { createOrderSchema, payOrderSchema } from '../src/modules/orders/order.validation.js';
 import {
   calculateShippingCents,
   fromCents,
@@ -115,6 +117,61 @@ test('QR checkout validation requires paidAmount and admin payment toggle + trac
   assert.equal(tracked.items[0].title, 'Sony WH-1000XM5');
   assert.equal(tracked.items[0].qty, 1);
   assert.equal(tracked.items[0].amount, 2440);
+});
+
+test('payUserOrder supports QR pending verification and instant bKash/card payment', async (t) => {
+  assert.equal(payOrderSchema.safeParse({ paymentMethod: 'qr' }).success, false);
+  assert.equal(
+    payOrderSchema.safeParse({ paymentMethod: 'bkash', bkashNumber: '01712345678' }).success,
+    true
+  );
+
+  const userId = '507f1f77bcf86cd799439011';
+  const order = {
+    _id: '507f1f77bcf86cd799439077',
+    orderNumber: 'WE-PAY-01',
+    user: userId,
+    status: ORDER_STATUS.PROCESSING,
+    paymentMethod: 'cod',
+    paymentStatus: 'pending',
+    paidAmount: 0,
+    total: 1200,
+    items: [{ title: 'Smart Watch', qty: 1, unitPrice: 1200 }],
+    shippingAddress: { fullName: 'Sadia', phone: '01712345678', line1: 'Road 4', city: 'Dhaka' },
+    save: async () => {},
+    toJSON() {
+      return {
+        orderNumber: this.orderNumber,
+        paymentMethod: this.paymentMethod,
+        paymentStatus: this.paymentStatus,
+        paidAmount: this.paidAmount,
+      };
+    },
+  };
+
+  t.mock.method(Order, 'findOne', async () => order);
+  t.mock.method(User, 'findById', () => ({ select: async () => ({ name: 'Sadia', email: 's@e.com' }) }));
+
+  const qrResult = await payUserOrder(userId, 'WE-PAY-01', {
+    paymentMethod: 'qr',
+    paidAmount: 1200,
+    paymentRef: 'QR-99',
+  });
+  assert.equal(qrResult.paymentMethod, 'qr');
+  assert.equal(qrResult.paymentStatus, 'pending');
+  assert.equal(qrResult.paidAmount, 1200);
+
+  const bkashResult = await payUserOrder(userId, 'WE-PAY-01', {
+    paymentMethod: 'bkash',
+    bkashNumber: '01712345678',
+  });
+  assert.equal(bkashResult.paymentMethod, 'bkash');
+  assert.equal(bkashResult.paymentStatus, 'paid');
+
+  await assert.rejects(
+    () => payUserOrder(userId, 'WE-PAY-01', { paymentMethod: 'bkash', bkashNumber: '01712345678' }),
+    (err) => err.statusCode === 400 && /already paid/i.test(err.message)
+  );
 });
 
 test('Health and API root endpoints respond with standard envelope', async () => {
