@@ -72,6 +72,18 @@ const orderSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    qrSubmittedAt: {
+      type: Date,
+      default: null,
+    },
+    qrMailSent: {
+      type: Boolean,
+      default: false,
+    },
+    qrMailSentAt: {
+      type: Date,
+      default: null,
+    },
     status: {
       type: String,
       enum: Object.values(ORDER_STATUS),

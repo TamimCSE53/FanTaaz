@@ -6,6 +6,7 @@ import { PageHeader, btnDanger, btnGhost, btnPrimary, card } from './AdminUI';
 
 const FILTERS = [
   { value: 'all', label: 'All' },
+  { value: 'qr', label: 'QR Payments' },
   { value: 'processing', label: 'Processing' },
   { value: 'shipped', label: 'Shipped' },
   { value: 'delivered', label: 'Delivered' },
@@ -99,7 +100,12 @@ export default function OrdersPage() {
     }
   };
 
-  const visible = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
+  const visible =
+    filter === 'all'
+      ? orders
+      : filter === 'qr'
+        ? orders.filter((o) => o.paymentMethod === 'qr')
+        : orders.filter((o) => o.status === filter);
 
   return (
     <>
@@ -111,7 +117,11 @@ export default function OrdersPage() {
       <div className="mb-5 flex flex-wrap gap-2">
         {FILTERS.map((f) => {
           const count =
-            f.value === 'all' ? orders.length : orders.filter((o) => o.status === f.value).length;
+            f.value === 'all'
+              ? orders.length
+              : f.value === 'qr'
+                ? orders.filter((o) => o.paymentMethod === 'qr').length
+                : orders.filter((o) => o.status === f.value).length;
           const active = filter === f.value;
           return (
             <button
@@ -183,16 +193,48 @@ export default function OrdersPage() {
                       Customer: <strong className="text-slate-700">{order.user?.name || order.shippingAddress?.fullName}</strong>{' '}
                       ({order.user?.email || '—'}) · Placed {formatDate(order.createdAt)}
                     </p>
-                    {order.paymentMethod === 'qr' && (
-                      <p className="text-xs font-medium text-blue-700">
-                        QR Reported Paid: {money(order.paidAmount)}
-                        {order.paymentRef ? ` · Ref: ${order.paymentRef}` : ''}
-                      </p>
-                    )}
                   </div>
 
                   <p className="text-xl font-extrabold text-slate-900">{money(order.total)}</p>
                 </div>
+
+                {order.paymentMethod === 'qr' && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-blue-700 px-2.5 py-0.5 font-semibold text-white">
+                          QR Scanned
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                            order.qrMailSent
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {order.qrMailSent
+                            ? `Admin Mail Sent (${formatDate(order.qrMailSentAt)})`
+                            : 'QR Submitted (Mail logged / not sent via SMTP)'}
+                        </span>
+                      </div>
+                      <p className="text-slate-700">
+                        Reported Paid: <strong>{money(order.paidAmount)}</strong> of{' '}
+                        <strong>{money(order.total)}</strong>
+                        {order.paymentRef ? ` · Ref: ${order.paymentRef}` : ''}
+                      </p>
+                    </div>
+                    {order.paymentStatus !== 'paid' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handlePaymentToggle(order, 'paid')}
+                        className={btnPrimary}
+                      >
+                        Confirm Paid
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 <ul className="mt-4 space-y-1.5 text-sm text-slate-700">
                   {(order.items ?? []).map((item, idx) => (

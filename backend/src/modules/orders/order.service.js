@@ -35,7 +35,12 @@ const notifyOrderStatus = async (user, order, status) => {
 
 const notifyAdminPayment = async (customer, order) => {
   try {
-    await sendAdminPaymentNotificationEmail({ customer, order });
+    const result = await sendAdminPaymentNotificationEmail({ customer, order });
+    if (result?.sent) {
+      order.qrMailSent = true;
+      order.qrMailSentAt = new Date();
+      await order.save();
+    }
   } catch (err) {
     logger.warn({ err, orderNumber: order.orderNumber }, 'Admin payment notification email failed');
   }
@@ -117,6 +122,7 @@ export const placeOrder = async (
       paymentStatus: 'pending',
       paidAmount: paymentMethod === 'qr' ? Number(paidAmount) || 0 : 0,
       paymentRef: String(paymentRef || '').trim(),
+      qrSubmittedAt: paymentMethod === 'qr' ? new Date() : null,
       status: ORDER_STATUS.PROCESSING,
     });
 
@@ -258,6 +264,9 @@ export const payUserOrder = async (
     order.paidAmount = Number(paidAmount) || 0;
     order.paymentRef = String(paymentRef || '').trim();
     order.paymentStatus = 'pending';
+    order.qrSubmittedAt = new Date();
+    order.qrMailSent = false;
+    order.qrMailSentAt = null;
     await order.save();
 
     const customer = await User.findById(userId).select('name email');
