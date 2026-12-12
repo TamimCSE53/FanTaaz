@@ -1,6 +1,7 @@
 // src/context/CartContext.jsx
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import * as cartApi from '../api/cart';
 import * as ordersApi from '../api/orders';
 import { MAX_CART_QTY, getId } from '../utils/format';
@@ -26,6 +27,13 @@ export function CartProvider({ children }) {
   const navigate = useNavigate();
   const { isLoggedIn, isAdmin } = useAuth();
   const [cart, setCart] = useState(EMPTY_CART);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     if (!isLoggedIn || isAdmin) {
@@ -54,12 +62,33 @@ export function CartProvider({ children }) {
         navigate('/login');
         return;
       }
+      if (isAdmin) {
+        setToast({
+          id: Date.now(),
+          kind: 'error',
+          title: 'Sign in with a customer account to add items to cart.',
+        });
+        return;
+      }
       const productId = getId(product);
       if (!productId) return;
-      const next = await cartApi.addCartItem(productId, 1);
-      setCart(next);
+      try {
+        const next = await cartApi.addCartItem(productId, 1);
+        setCart(next);
+        setToast({
+          id: Date.now(),
+          kind: 'success',
+          title: product?.title || 'Product',
+        });
+      } catch (err) {
+        setToast({
+          id: Date.now(),
+          kind: 'error',
+          title: err?.message || 'Unable to add item to cart.',
+        });
+      }
     },
-    [isLoggedIn, navigate]
+    [isLoggedIn, isAdmin, navigate]
   );
 
   const setQty = useCallback(async (productId, qty) => {
@@ -114,7 +143,71 @@ export function CartProvider({ children }) {
     [cart, addToCart, setQty, removeItem, clearCart, checkout]
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-5 right-5 z-[110] flex w-[calc(100vw-2.5rem)] max-w-sm items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl shadow-slate-900/15"
+          >
+            <span
+              className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+                toast.kind === 'error'
+                  ? 'bg-rose-100 text-rose-600'
+                  : 'bg-emerald-100 text-emerald-600'
+              }`}
+            >
+              {toast.kind === 'error' ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-4" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-4" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              )}
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-slate-900">
+                {toast.kind === 'error' ? 'Cart notice' : 'Added to cart'}
+              </p>
+              <p className="truncate text-xs text-slate-600">{toast.title}</p>
+            </div>
+
+            {toast.kind !== 'error' && (
+              <Link
+                to="/cart"
+                onClick={() => setToast(null)}
+                className="shrink-0 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+              >
+                View cart
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss notification"
+              className="shrink-0 cursor-pointer rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </CartContext.Provider>
+  );
 }
 
 export const useCart = () => {
