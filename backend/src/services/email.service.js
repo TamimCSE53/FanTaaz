@@ -11,10 +11,6 @@ const PURPOSE_COPY = {
     subject: 'Verify your FanTaaz account',
     action: 'finish creating your account',
   },
-  [OTP_PURPOSES.LOGIN]: {
-    subject: 'Your FanTaaz login code',
-    action: 'finish signing in',
-  },
   [OTP_PURPOSES.FORGOT_PASSWORD]: {
     subject: 'Reset your FanTaaz password',
     action: 'reset your password',

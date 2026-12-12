@@ -32,8 +32,6 @@ const schema = z.object({
 
   ADMIN_EMAIL: z.email({ message: 'ADMIN_EMAIL must be a valid email' }).default('admin@fantaaz.com'),
   ADMIN_PASSWORD: z.string().min(8, 'ADMIN_PASSWORD must be at least 8 characters').optional(),
-
-  PAYMENT_WEBHOOK_SECRET: z.string().trim().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

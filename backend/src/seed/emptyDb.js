@@ -11,6 +11,7 @@ import { Otp } from '../models/Otp.js';
 import { PendingSignup } from '../models/PendingSignup.js';
 import { Product } from '../models/Product.js';
 import { RefreshToken } from '../models/RefreshToken.js';
+import { UploadedImage } from '../models/UploadedImage.js';
 import { User } from '../models/User.js';
 import { UPLOADS_DIR } from '../services/storage.service.js';
 
@@ -25,6 +26,7 @@ const MODELS = [
   Announcement,
   Cart,
   Order,
+  UploadedImage,
 ];
 
 const emptyDatabase = async () => {

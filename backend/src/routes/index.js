@@ -7,7 +7,6 @@ import cartRoutes from '../modules/cart/cart.routes.js';
 import categoryRoutes from '../modules/categories/category.routes.js';
 import heroSlideRoutes from '../modules/heroSlides/heroSlide.routes.js';
 import orderRoutes from '../modules/orders/order.routes.js';
-import paymentRoutes from '../modules/payments/payment.routes.js';
 import productRoutes from '../modules/products/product.routes.js';
 
 const router = Router();
@@ -23,7 +22,6 @@ router.use('/hero-slides', heroSlideRoutes);
 router.use('/announcements', announcementRoutes);
 router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
-router.use('/payments', paymentRoutes);
 router.use('/admin', adminRoutes);
 
 export default router;

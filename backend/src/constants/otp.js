@@ -9,7 +9,6 @@ export const OTP = Object.freeze({
 
 export const OTP_PURPOSES = Object.freeze({
   SIGNUP: 'signup',
-  LOGIN: 'login',
   FORGOT_PASSWORD: 'forgot-password',
   ADMIN_LOGIN: 'admin-login',
 });

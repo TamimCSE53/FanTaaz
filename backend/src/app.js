@@ -7,11 +7,10 @@ import pinoHttp from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import apiRouter from './routes/index.js';
-import paymentWebhookRouter from './modules/payments/payment.webhook.js';
 import { uploadBodyParser } from './middleware/upload.js';
 import { apiRateLimit } from './middleware/rateLimit.js';
 import { sanitizeInput } from './middleware/sanitize.js';
-import { UPLOADS_DIR } from './services/storage.service.js';
+import { getUploadedImage, UPLOADS_DIR } from './services/storage.service.js';
 import { ApiError } from './utils/ApiError.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
@@ -36,9 +35,17 @@ app.use(
 app.use(pinoHttp({ logger }));
 app.use(cookieParser());
 app.use('/uploads', express.static(UPLOADS_DIR));
-
-// Payment webhooks need the raw body for signature checks. Mount before express.json().
-app.use('/api/payments/webhook', paymentWebhookRouter);
+app.get('/uploads/:filename', async (req, res, next) => {
+  try {
+    const image = await getUploadedImage(req.params.filename);
+    if (!image) return next();
+    res.set('Content-Type', image.contentType);
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.send(image.data);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 // Image uploads allow up to 2 MB binary or 4 MB base64 JSON payloads.
 app.use('/api/admin/uploads', uploadBodyParser);
