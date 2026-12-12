@@ -370,7 +370,10 @@ export default function CheckoutPage() {
                       <p className="text-sm font-bold text-slate-900">
                         Scan QR code to pay {money(total)}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800">
+                        Make sure to scan the QR code to confirm your payment.
+                      </p>
+                      <p className="mt-2 text-xs text-slate-500">
                         After scanning and paying, enter the paid amount below. An email will be sent
                         to the store admin with your product details to verify and mark your order Paid.
                       </p>

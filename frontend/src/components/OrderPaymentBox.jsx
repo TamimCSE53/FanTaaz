@@ -151,6 +151,9 @@ export default function OrderPaymentBox({ order, onUpdated, defaultOpen = false 
                 className="size-36 shrink-0 rounded-lg border border-slate-200 object-contain p-1.5"
               />
               <div className="w-full space-y-3">
+                <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800">
+                  Make sure to scan the QR code to confirm your payment.
+                </p>
                 <p className="text-xs text-slate-600">
                   Scan QR to pay <strong>{money(order.total)}</strong>, then enter the paid amount
                   to notify admin by email.
