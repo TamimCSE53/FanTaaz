@@ -46,7 +46,7 @@ if (!parsed.success) {
 const data = parsed.data;
 
 const clientOrigins = data.CLIENT_URL.split(',')
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 for (const origin of clientOrigins) {
