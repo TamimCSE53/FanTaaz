@@ -7,19 +7,19 @@ import { ApiError } from '../utils/ApiError.js';
 
 const PURPOSE_COPY = {
   [OTP_PURPOSES.SIGNUP]: {
-    subject: 'Verify your Wasir Express account',
+    subject: 'Verify your Wasir Tech account',
     action: 'finish creating your account',
   },
   [OTP_PURPOSES.LOGIN]: {
-    subject: 'Your Wasir Express login code',
+    subject: 'Your Wasir Tech login code',
     action: 'finish signing in',
   },
   [OTP_PURPOSES.FORGOT_PASSWORD]: {
-    subject: 'Reset your Wasir Express password',
+    subject: 'Reset your Wasir Tech password',
     action: 'reset your password',
   },
   [OTP_PURPOSES.ADMIN_LOGIN]: {
-    subject: 'Wasir Express Admin Portal verification code',
+    subject: 'Wasir Tech Admin Portal verification code',
     action: 'sign in to the Admin Portal',
   },
 };
@@ -29,7 +29,7 @@ const parseSender = (mailFrom) => {
   if (match) {
     return { name: match[1].trim(), email: match[2].trim() };
   }
-  return { name: 'Wasir Express', email: String(mailFrom || '').trim() };
+  return { name: 'Wasir Tech', email: String(mailFrom || '').trim() };
 };
 
 const sendViaBrevo = async ({ to, subject, text, html }) => {
@@ -80,14 +80,14 @@ const sendViaResend = async ({ to, subject, text, html }) => {
 
 export const sendOtpEmail = async ({ to, code, purpose }) => {
   const copy = PURPOSE_COPY[purpose] ?? {
-    subject: 'Your Wasir Express verification code',
+    subject: 'Your Wasir Tech verification code',
     action: 'verify your request',
   };
 
-  const text = `Your Wasir Express verification code is ${code}. Enter this code to ${copy.action}. It expires in 10 minutes.`;
+  const text = `Your Wasir Tech verification code is ${code}. Enter this code to ${copy.action}. It expires in 10 minutes.`;
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#0f172a;">
-      <h2 style="margin:0 0 12px;">Wasir Express</h2>
+      <h2 style="margin:0 0 12px;">Wasir Tech</h2>
       <p style="margin:0 0 16px;">Use the verification code below to ${copy.action}:</p>
       <div style="font-size:28px;font-weight:700;letter-spacing:6px;padding:14px 18px;background:#f1f5f9;border-radius:10px;display:inline-block;">
         ${code}

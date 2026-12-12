@@ -17,8 +17,8 @@ test('Pricing, discount, and shipping math match storefront rules', () => {
   assert.equal(priceAfterDiscount(189, 35), 123);
   assert.equal(priceAfterDiscount(100, 99), 10); // Clamped at 90% max discount
 
-  assert.equal(fromCents(calculateShippingCents(toCents(98), true)), 5);
-  assert.equal(fromCents(calculateShippingCents(toCents(99), true)), 0);
+  assert.equal(fromCents(calculateShippingCents(toCents(4999), true)), 60);
+  assert.equal(fromCents(calculateShippingCents(toCents(5000), true)), 0);
   assert.equal(fromCents(calculateShippingCents(0, false)), 0);
 
   assert.equal(slugify('Smart TV & Accessories'), 'smart-tv-and-accessories');

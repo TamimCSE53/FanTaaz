@@ -28,7 +28,7 @@ const schema = z.object({
   SMTP_PASS: z.string().optional(),
   BREVO_API_KEY: z.string().trim().optional(),
   RESEND_API_KEY: z.string().trim().optional(),
-  MAIL_FROM: z.string().trim().default('Wasir Express <no-reply@wasirexpress.com>'),
+  MAIL_FROM: z.string().trim().default('Wasir Tech <no-reply@wasirtech.com>'),
 
   ADMIN_EMAIL: z.email({ message: 'ADMIN_EMAIL must be a valid email' }).default('admin@wasirexpress.com'),
   ADMIN_PASSWORD: z.string().min(8, 'ADMIN_PASSWORD must be at least 8 characters').optional(),

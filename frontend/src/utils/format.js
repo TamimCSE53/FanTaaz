@@ -8,7 +8,7 @@ export const getId = (item) => item?.id ?? item?._id;
 export const getProductCategoryId = (product) =>
   product?.categoryId ?? getId(product?.category);
 
-export const money = (n) => `$${(Number(n) || 0).toLocaleString()}`;
+export const money = (n) => `৳${(Number(n) || 0).toLocaleString('en-BD')}`;
 
 export const priceAfterDiscount = (productOrPrice, discountArg = 0) => {
   const isObj = typeof productOrPrice === 'object' && productOrPrice !== null;

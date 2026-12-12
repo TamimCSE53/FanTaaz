@@ -6,8 +6,8 @@ import * as ordersApi from '../api/orders';
 import { MAX_CART_QTY, getId } from '../utils/format';
 import { useAuth } from './AuthContext';
 
-export const FREE_SHIPPING_OVER = 99;
-export const SHIPPING_FEE = 5;
+export const FREE_SHIPPING_OVER = 5000;
+export const SHIPPING_FEE = 60;
 export const MAX_QTY = MAX_CART_QTY;
 
 const EMPTY_CART = {

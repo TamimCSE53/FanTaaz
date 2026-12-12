@@ -168,7 +168,7 @@ export default function ProductForm() {
         </div>
 
         <div className={`${card} h-fit space-y-5 p-5 sm:p-6`}>
-          <Field label="Price (USD)">
+          <Field label="Price (BDT)">
             <input
               type="number"
               min="0"

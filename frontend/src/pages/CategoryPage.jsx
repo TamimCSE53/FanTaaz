@@ -30,10 +30,8 @@ const rangeInput =
   '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-blue-700';
 
 function FilterPanel({ bounds, lo, hi, onMin, onMax, onlySale, onSaleOnly, onReset }) {
-  const locked = bounds.min >= bounds.max;
   const span = Math.max(bounds.max - bounds.min, 1);
-  const pct = (v) =>
-    locked ? 0 : Math.min(100, Math.max(0, ((v - bounds.min) / span) * 100));
+  const pct = (v) => Math.min(100, Math.max(0, ((v - bounds.min) / span) * 100));
 
   return (
     <div className="space-y-8">
@@ -42,15 +40,15 @@ function FilterPanel({ bounds, lo, hi, onMin, onMax, onlySale, onSaleOnly, onRes
         <div className="relative mt-5 h-2 rounded-full bg-slate-200">
           <div
             className="absolute inset-y-0 rounded-full bg-gradient-to-r from-blue-700 to-indigo-700"
-            style={{ left: `${locked ? 0 : pct(lo)}%`, right: `${locked ? 0 : 100 - pct(hi)}%` }}
+            style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }}
           />
           <input
             type="range"
             aria-label="Minimum price"
             min={bounds.min}
             max={bounds.max}
+            step={100}
             value={lo}
-            disabled={locked}
             onChange={(e) => onMin(Number(e.target.value))}
             className={rangeInput}
             style={{ zIndex: lo > bounds.max - span / 2 ? 5 : 3 }}
@@ -60,14 +58,38 @@ function FilterPanel({ bounds, lo, hi, onMin, onMax, onlySale, onSaleOnly, onRes
             aria-label="Maximum price"
             min={bounds.min}
             max={bounds.max}
+            step={100}
             value={hi}
-            disabled={locked}
             onChange={(e) => onMax(Number(e.target.value))}
             className={rangeInput}
             style={{ zIndex: 4 }}
           />
         </div>
-        <div className="mt-5 flex justify-between text-sm font-semibold text-slate-700">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
+          <label className="space-y-1">
+            <span className="font-semibold text-slate-500">Min (৳)</span>
+            <input
+              type="number"
+              min={bounds.min}
+              max={hi}
+              value={lo}
+              onChange={(e) => onMin(Number(e.target.value) || 0)}
+              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold text-slate-800 outline-none focus:border-blue-700"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="font-semibold text-slate-500">Max (৳)</span>
+            <input
+              type="number"
+              min={lo}
+              max={bounds.max}
+              value={hi}
+              onChange={(e) => onMax(Number(e.target.value) || 0)}
+              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold text-slate-800 outline-none focus:border-blue-700"
+            />
+          </label>
+        </div>
+        <div className="mt-3 flex justify-between text-xs font-semibold text-slate-600">
           <span>{money(lo)}</span>
           <span>{money(hi)}</span>
         </div>
@@ -111,10 +133,12 @@ export default function CategoryPage() {
 
   const prices = useMemo(() => items.map(priceAfterDiscount), [items]);
 
+  const DEFAULT_MAX_PRICE = 100000;
+
   const bounds = useMemo(
     () => ({
-      min: prices.length ? Math.floor(Math.min(...prices)) : 0,
-      max: prices.length ? Math.ceil(Math.max(...prices)) : 0,
+      min: 0,
+      max: prices.length ? Math.max(DEFAULT_MAX_PRICE, Math.ceil(Math.max(...prices))) : DEFAULT_MAX_PRICE,
     }),
     [prices]
   );

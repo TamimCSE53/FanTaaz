@@ -381,7 +381,7 @@ export default function CheckoutPage() {
           </button>
 
           <p className="mt-3 text-center text-xs text-slate-500">
-            Demo mode: no real payment is taken. Free shipping on orders over ${FREE_SHIPPING_OVER}.
+            Demo mode: no real payment is taken. Free shipping on orders over {money(FREE_SHIPPING_OVER)}.
           </p>
 
           <Link
