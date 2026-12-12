@@ -479,7 +479,17 @@ export default function ProfilePage() {
                           <p className="font-bold text-slate-900">{order.orderNumber}</p>
                           <p className="text-xs text-slate-500">
                             Placed on {formatDate(order.createdAt)} · Payment:{' '}
-                            <span className="uppercase">{order.paymentMethod}</span>
+                            <span className="uppercase">{order.paymentMethod}</span> (
+                            <span
+                              className={`font-semibold capitalize ${
+                                order.paymentStatus === 'paid'
+                                  ? 'text-emerald-700'
+                                  : 'text-amber-700'
+                              }`}
+                            >
+                              {order.paymentStatus}
+                            </span>
+                            )
                           </p>
                         </div>
                         <div className="flex items-center gap-2.5">

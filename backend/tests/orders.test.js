@@ -5,7 +5,12 @@ import http from 'node:http';
 import app from '../src/app.js';
 import { ALLOWED_STATUS_TRANSITIONS, ORDER_STATUS } from '../src/constants/orderStatus.js';
 import { Order } from '../src/models/Order.js';
-import { updateOrderStatus } from '../src/modules/orders/order.service.js';
+import {
+  trackOrderPublic,
+  updateOrderPaymentStatus,
+  updateOrderStatus,
+} from '../src/modules/orders/order.service.js';
+import { createOrderSchema } from '../src/modules/orders/order.validation.js';
 import {
   calculateShippingCents,
   fromCents,
@@ -60,6 +65,56 @@ test('updateOrderStatus transitions processing -> shipped and notifies customer'
     () => updateOrderStatus('WE-TEST-01', ORDER_STATUS.CANCELLED),
     (err) => err.statusCode === 400
   );
+});
+
+test('QR checkout validation requires paidAmount and admin payment toggle + tracking include items', async (t) => {
+  const baseAddr = {
+    fullName: 'Sadia Rahman',
+    phone: '01712345678',
+    line1: 'Road 4, Dhanmondi',
+    city: 'Dhaka',
+  };
+
+  const invalidQr = createOrderSchema.safeParse({
+    shippingAddress: baseAddr,
+    paymentMethod: 'qr',
+  });
+  assert.equal(invalidQr.success, false);
+
+  const validQr = createOrderSchema.safeParse({
+    shippingAddress: baseAddr,
+    paymentMethod: 'qr',
+    paidAmount: 2500,
+    paymentRef: 'QR-TXN-1',
+  });
+  assert.equal(validQr.success, true);
+
+  const fakeOrder = {
+    _id: '507f1f77bcf86cd799439056',
+    orderNumber: 'WE-QR-01',
+    status: ORDER_STATUS.PROCESSING,
+    paymentMethod: 'qr',
+    paymentStatus: 'pending',
+    paidAmount: 2500,
+    subtotal: 2440,
+    shipping: 60,
+    total: 2500,
+    items: [{ title: 'Sony WH-1000XM5', qty: 1, unitPrice: 2440 }],
+    createdAt: new Date(),
+    save: async () => {},
+    toJSON: () => ({ orderNumber: 'WE-QR-01', paymentStatus: fakeOrder.paymentStatus }),
+  };
+
+  t.mock.method(Order, 'findOne', async () => fakeOrder);
+
+  const markedPaid = await updateOrderPaymentStatus('WE-QR-01', 'paid');
+  assert.equal(markedPaid.paymentStatus, 'paid');
+
+  const tracked = await trackOrderPublic('WE-QR-01');
+  assert.equal(tracked.items.length, 1);
+  assert.equal(tracked.items[0].title, 'Sony WH-1000XM5');
+  assert.equal(tracked.items[0].qty, 1);
+  assert.equal(tracked.items[0].amount, 2440);
 });
 
 test('Health and API root endpoints respond with standard envelope', async () => {

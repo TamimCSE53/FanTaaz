@@ -98,22 +98,90 @@ export default function SupportPage({ topic }) {
           </form>
 
           {searched && (
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm">
               {match ? (
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-slate-900">
-                      {match.orderNumber ?? match.id}
-                    </span>
-                    <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-blue-700">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                    <div>
+                      <span className="text-base font-bold text-slate-900">
+                        {match.orderNumber ?? match.id}
+                      </span>
+                      <p className="text-xs text-slate-500">
+                        Payment: <span className="uppercase">{match.paymentMethod}</span> ·{' '}
+                        <span
+                          className={`font-semibold capitalize ${
+                            match.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'
+                          }`}
+                        >
+                          {match.paymentStatus}
+                        </span>
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold capitalize text-blue-700">
                       {match.status || 'processing'}
                     </span>
                   </div>
-                  <p className="text-slate-600">
-                    Total: <span className="font-semibold text-slate-900">{money(match.total)}</span>
-                    {' · '}
-                    {match.itemCount ?? 0} item(s)
-                  </p>
+
+                  {match.status !== 'cancelled' ? (
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { key: 'processing', label: 'Order Placed' },
+                        { key: 'shipped', label: 'Shipped' },
+                        { key: 'delivered', label: 'Delivered' },
+                      ].map((s, idx) => {
+                        const orderSteps = ['processing', 'shipped', 'delivered'];
+                        const reached = orderSteps.indexOf(match.status) >= idx;
+                        return (
+                          <div key={s.key} className="space-y-1">
+                            <div
+                              className={`h-1.5 rounded-full ${
+                                reached ? 'bg-blue-700' : 'bg-slate-200'
+                              }`}
+                            />
+                            <p
+                              className={`text-[11px] font-semibold ${
+                                reached ? 'text-blue-700' : 'text-slate-400'
+                              }`}
+                            >
+                              {s.label}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs font-semibold text-rose-600">This order was cancelled.</p>
+                  )}
+
+                  {Array.isArray(match.items) && match.items.length > 0 && (
+                    <ul className="space-y-1.5 border-t border-slate-200 pt-3 text-sm text-slate-700">
+                      {match.items.map((item, idx) => (
+                        <li key={`${item.title}-${idx}`} className="flex justify-between gap-3">
+                          <span className="truncate">
+                            {item.title} <span className="text-slate-400">× {item.qty}</span>
+                          </span>
+                          <span className="shrink-0 font-semibold text-slate-900">
+                            {money(item.amount ?? item.unitPrice * item.qty)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="space-y-1 border-t border-slate-200 pt-3 text-xs text-slate-600">
+                    <div className="flex justify-between">
+                      <span>Subtotal</span>
+                      <span>{money(match.subtotal ?? match.total)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Shipping</span>
+                      <span>{match.shipping === 0 ? 'Free' : money(match.shipping)}</span>
+                    </div>
+                    <div className="flex justify-between pt-1 text-sm font-bold text-slate-900">
+                      <span>Total ({match.itemCount ?? 0} items)</span>
+                      <span>{money(match.total)}</span>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <p className="text-slate-600">

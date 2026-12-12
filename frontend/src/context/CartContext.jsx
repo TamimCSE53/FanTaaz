@@ -81,7 +81,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const checkout = useCallback(
-    async ({ shippingAddress, paymentMethod } = {}) => {
+    async ({ shippingAddress, paymentMethod, paidAmount, paymentRef } = {}) => {
       if (!isLoggedIn) {
         navigate('/login');
         return null;
@@ -90,7 +90,12 @@ export function CartProvider({ children }) {
         throw new Error('Your cart is empty.');
       }
 
-      const order = await ordersApi.placeOrder({ shippingAddress, paymentMethod });
+      const order = await ordersApi.placeOrder({
+        shippingAddress,
+        paymentMethod,
+        paidAmount,
+        paymentRef,
+      });
       setCart(EMPTY_CART);
       return order;
     },

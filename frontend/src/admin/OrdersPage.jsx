@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as ordersApi from '../api/orders';
 import { getId, money } from '../utils/format';
-import { PageHeader, btnDanger, btnPrimary, card } from './AdminUI';
+import { PageHeader, btnDanger, btnGhost, btnPrimary, card } from './AdminUI';
 
 const FILTERS = [
   { value: 'all', label: 'All' },
@@ -81,6 +81,24 @@ export default function OrdersPage() {
     }
   };
 
+  const handlePaymentToggle = async (order, nextPaymentStatus) => {
+    const id = getId(order);
+    setError('');
+    setNotice('');
+    setBusyId(id);
+    try {
+      const updated = await ordersApi.updateAdminOrderPaymentStatus(id, nextPaymentStatus);
+      setOrders((prev) =>
+        prev.map((o) => (getId(o) === id ? { ...updated, user: o.user } : o))
+      );
+      setNotice(`Payment for order ${order.orderNumber} marked as "${nextPaymentStatus}".`);
+    } catch (err) {
+      setError(err?.message || 'Failed to update payment status.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const visible = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
 
   return (
@@ -149,13 +167,28 @@ export default function OrdersPage() {
                         {order.status}
                       </span>
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium uppercase text-slate-600">
-                        {order.paymentMethod} · {order.paymentStatus}
+                        {order.paymentMethod}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                          order.paymentStatus === 'paid'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        Payment: {order.paymentStatus}
                       </span>
                     </div>
                     <p className="text-xs text-slate-500">
                       Customer: <strong className="text-slate-700">{order.user?.name || order.shippingAddress?.fullName}</strong>{' '}
                       ({order.user?.email || '—'}) · Placed {formatDate(order.createdAt)}
                     </p>
+                    {order.paymentMethod === 'qr' && (
+                      <p className="text-xs font-medium text-blue-700">
+                        QR Reported Paid: {money(order.paidAmount)}
+                        {order.paymentRef ? ` · Ref: ${order.paymentRef}` : ''}
+                      </p>
+                    )}
                   </div>
 
                   <p className="text-xl font-extrabold text-slate-900">{money(order.total)}</p>
@@ -181,6 +214,26 @@ export default function OrdersPage() {
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {order.paymentStatus !== 'paid' ? (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handlePaymentToggle(order, 'paid')}
+                        className={btnGhost}
+                      >
+                        Mark Paid
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handlePaymentToggle(order, 'pending')}
+                        className={btnGhost}
+                      >
+                        Mark Pending
+                      </button>
+                    )}
+
                     {order.status === 'processing' && (
                       <>
                         <button

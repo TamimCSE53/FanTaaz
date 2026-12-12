@@ -12,6 +12,11 @@ const PAYMENT_METHODS = [
   { id: 'cod', label: 'Cash on delivery', desc: 'Pay in cash when your order arrives.' },
   { id: 'card', label: 'Credit or debit card', desc: 'Visa, Mastercard, and other cards.' },
   { id: 'bkash', label: 'bKash', desc: 'Pay from your bKash mobile wallet.' },
+  {
+    id: 'qr',
+    label: 'QR Code Pay',
+    desc: 'Scan the QR code, enter your paid amount, and notify admin for verification.',
+  },
 ];
 
 function Section({ title, children }) {
@@ -74,6 +79,8 @@ export default function CheckoutPage() {
   const [method, setMethod] = useState('cod');
   const [card, setCard] = useState({ number: '', expiry: '', cvv: '' });
   const [bkashNumber, setBkashNumber] = useState('');
+  const [qrPaidAmount, setQrPaidAmount] = useState('');
+  const [qrRef, setQrRef] = useState('');
   const [error, setError] = useState('');
   const [paying, setPaying] = useState(false);
   const [placed, setPlaced] = useState(null);
@@ -124,6 +131,12 @@ export default function CheckoutPage() {
     if (method === 'bkash' && !/^01\d{9}$/.test(bkashNumber.trim())) {
       return 'Enter a valid bKash number (01XXXXXXXXX).';
     }
+    if (method === 'qr') {
+      const amount = Number(qrPaidAmount);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return 'Enter the amount you paid after scanning the QR code.';
+      }
+    }
     return '';
   };
 
@@ -148,6 +161,10 @@ export default function CheckoutPage() {
             city: address.city.trim(),
           },
           paymentMethod: method,
+          ...(method === 'qr' && {
+            paidAmount: Number(qrPaidAmount),
+            paymentRef: qrRef.trim(),
+          }),
         });
         if (order) setPlaced(order);
       } catch (err) {
@@ -313,6 +330,59 @@ export default function CheckoutPage() {
                     }
                   />
                 </Field>
+              </div>
+            )}
+
+            {method === 'qr' && (
+              <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+                  <div className="shrink-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+                        `${window.location.origin}/qr-pay?amount=${total}&items=${items
+                          .map((i) => `${i.product?.title} x${i.qty}`)
+                          .join(', ')}`
+                      )}`}
+                      alt="Scan to pay with QR code"
+                      className="size-44 object-contain"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        Scan QR code to pay {money(total)}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        After scanning and paying, enter the paid amount below. An email will be sent
+                        to the store admin with your product details to verify and mark your order Paid.
+                      </p>
+                    </div>
+
+                    <Field label="Paid amount (BDT)">
+                      <input
+                        type="number"
+                        min="1"
+                        placeholder={String(total)}
+                        className={inputClass}
+                        value={qrPaidAmount}
+                        disabled={paying}
+                        onChange={(e) => setQrPaidAmount(e.target.value)}
+                      />
+                    </Field>
+
+                    <Field label="Transaction / Reference ID (optional)">
+                      <input
+                        type="text"
+                        placeholder="e.g. TXN-98421"
+                        className={inputClass}
+                        value={qrRef}
+                        disabled={paying}
+                        onChange={(e) => setQrRef(e.target.value)}
+                      />
+                    </Field>
+                  </div>
+                </div>
               </div>
             )}
           </Section>

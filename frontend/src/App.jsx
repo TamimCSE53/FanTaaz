@@ -24,6 +24,7 @@ import SearchPage from './pages/SearchPage';
 import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import SupportPage from './pages/SupportPage';
+import QrPayPage from './pages/QrPayPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import VerifyPage from './pages/VerifyPage';
@@ -98,6 +99,7 @@ function App() {
                 <Route path="search" element={<SearchPage />} />
                 <Route path="cart" element={<CartPage />} />
                 <Route path="checkout" element={<CheckoutPage />} />
+                <Route path="qr-pay" element={<QrPayPage />} />
                 <Route path="track" element={<SupportPage topic="track" />} />
                 <Route path="returns" element={<SupportPage topic="returns" />} />
                 <Route path="shipping" element={<SupportPage topic="shipping" />} />

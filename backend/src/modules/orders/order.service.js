@@ -7,7 +7,10 @@ import { Cart } from '../../models/Cart.js';
 import { Order } from '../../models/Order.js';
 import { Product } from '../../models/Product.js';
 import { User } from '../../models/User.js';
-import { sendOrderStatusEmail } from '../../services/email.service.js';
+import {
+  sendAdminPaymentNotificationEmail,
+  sendOrderStatusEmail,
+} from '../../services/email.service.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { calculateShippingCents, fromCents, priceAfterDiscount, toCents } from '../../utils/money.js';
 
@@ -19,10 +22,22 @@ const notifyOrderStatus = async (user, order, status) => {
       customerName: user.name,
       orderNumber: order.orderNumber,
       status,
+      subtotal: order.subtotal,
+      shipping: order.shipping,
       total: order.total,
+      paymentStatus: order.paymentStatus,
+      items: order.items,
     });
   } catch (err) {
     logger.warn({ err, orderNumber: order.orderNumber, status }, 'Order status email failed');
+  }
+};
+
+const notifyAdminPayment = async (customer, order) => {
+  try {
+    await sendAdminPaymentNotificationEmail({ customer, order });
+  } catch (err) {
+    logger.warn({ err, orderNumber: order.orderNumber }, 'Admin payment notification email failed');
   }
 };
 
@@ -46,7 +61,10 @@ const restoreStock = async (items) => {
   );
 };
 
-export const placeOrder = async (userId, { shippingAddress, paymentMethod }) => {
+export const placeOrder = async (
+  userId,
+  { shippingAddress, paymentMethod, paidAmount = 0, paymentRef = '' }
+) => {
   const cart = await Cart.findOne({ user: userId }).populate('items.product');
   const activeLines = (cart?.items ?? []).filter((l) => l.product && l.product.isActive);
 
@@ -97,12 +115,19 @@ export const placeOrder = async (userId, { shippingAddress, paymentMethod }) => 
       shippingAddress,
       paymentMethod,
       paymentStatus: 'pending',
+      paidAmount: paymentMethod === 'qr' ? Number(paidAmount) || 0 : 0,
+      paymentRef: String(paymentRef || '').trim(),
       status: ORDER_STATUS.PROCESSING,
     });
 
     await Cart.updateOne({ user: userId }, { $set: { items: [] } });
     const customer = await User.findById(userId).select('name email');
     await notifyOrderStatus(customer, order, ORDER_STATUS.PROCESSING);
+
+    if (paymentMethod === 'qr') {
+      await notifyAdminPayment(customer, order);
+    }
+
     return order.toJSON();
   } catch (err) {
     if (decremented.length > 0) {
@@ -131,9 +156,19 @@ export const trackOrderPublic = async (orderNumber) => {
     id: order._id.toString(),
     orderNumber: order.orderNumber,
     status: order.status,
+    paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
+    paidAmount: order.paidAmount ?? 0,
+    subtotal: order.subtotal,
+    shipping: order.shipping,
     total: order.total,
     itemCount: order.items.reduce((sum, i) => sum + i.qty, 0),
+    items: order.items.map((i) => ({
+      title: i.title,
+      qty: i.qty,
+      unitPrice: i.unitPrice,
+      amount: i.unitPrice * i.qty,
+    })),
     createdAt: order.createdAt,
   };
 };
@@ -191,5 +226,12 @@ export const updateOrderStatus = async (idOrNumber, nextStatus) => {
   await order.populate('user', 'name email');
   await notifyOrderStatus(order.user, order, nextStatus);
 
+  return order.toJSON();
+};
+
+export const updateOrderPaymentStatus = async (idOrNumber, paymentStatus) => {
+  const order = await findOrderByIdOrNumber(idOrNumber);
+  order.paymentStatus = paymentStatus;
+  await order.save();
   return order.toJSON();
 };

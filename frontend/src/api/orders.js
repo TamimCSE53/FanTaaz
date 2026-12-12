@@ -54,3 +54,12 @@ export const updateAdminOrderStatus = async (id, status) => {
   });
   return normalizeOrder(data.order);
 };
+
+export const updateAdminOrderPaymentStatus = async (id, paymentStatus) => {
+  const data = await apiRequest(`/api/admin/orders/${id}/payment`, {
+    method: 'PATCH',
+    body: { paymentStatus },
+    auth: 'admin',
+  });
+  return normalizeOrder(data.order);
+};

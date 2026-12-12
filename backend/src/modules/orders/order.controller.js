@@ -36,3 +36,11 @@ export const updateStatus = asyncHandler(async (req, res) => {
   const order = await orderService.updateOrderStatus(req.params.id, req.body.status);
   res.status(200).json({ success: true, data: { order } });
 });
+
+export const updatePaymentStatus = asyncHandler(async (req, res) => {
+  const order = await orderService.updateOrderPaymentStatus(
+    req.params.id,
+    req.body.paymentStatus
+  );
+  res.status(200).json({ success: true, data: { order } });
+});

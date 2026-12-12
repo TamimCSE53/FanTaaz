@@ -55,13 +55,18 @@ const orderSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ['cod', 'card', 'bkash'],
+      enum: ['cod', 'card', 'bkash', 'qr'],
       required: true,
     },
     paymentStatus: {
       type: String,
       enum: ['pending', 'paid', 'failed', 'refunded'],
       default: 'pending',
+    },
+    paidAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
     },
     paymentRef: {
       type: String,
