@@ -265,7 +265,7 @@ export default function ProfilePage() {
             </div>
             <p className="text-sm text-slate-600">{user?.email}</p>
             <p className="text-xs text-slate-400">
-              Account type: {isAdmin ? 'Store Administrator (Yes, you are Admin)' : 'Standard Customer (Not Admin)'}
+              Account type: {isAdmin ? 'Store Administrator (Yes, you are Admin)' : 'Standard Customer'}
               {' · '}
               Joined: {formatDate(user?.joinedAt ?? user?.createdAt)}
             </p>
