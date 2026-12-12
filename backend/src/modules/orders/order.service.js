@@ -1,12 +1,30 @@
 // src/modules/orders/order.service.js
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
+import { logger } from '../../config/logger.js';
 import { ALLOWED_STATUS_TRANSITIONS, ORDER_STATUS } from '../../constants/orderStatus.js';
 import { Cart } from '../../models/Cart.js';
 import { Order } from '../../models/Order.js';
 import { Product } from '../../models/Product.js';
+import { User } from '../../models/User.js';
+import { sendOrderStatusEmail } from '../../services/email.service.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { calculateShippingCents, fromCents, priceAfterDiscount, toCents } from '../../utils/money.js';
+
+const notifyOrderStatus = async (user, order, status) => {
+  if (!user?.email) return;
+  try {
+    await sendOrderStatusEmail({
+      to: user.email,
+      customerName: user.name,
+      orderNumber: order.orderNumber,
+      status,
+      total: order.total,
+    });
+  } catch (err) {
+    logger.warn({ err, orderNumber: order.orderNumber, status }, 'Order status email failed');
+  }
+};
 
 const generateOrderNumber = () =>
   `WE-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
@@ -83,6 +101,8 @@ export const placeOrder = async (userId, { shippingAddress, paymentMethod }) => 
     });
 
     await Cart.updateOne({ user: userId }, { $set: { items: [] } });
+    const customer = await User.findById(userId).select('name email');
+    await notifyOrderStatus(customer, order, ORDER_STATUS.PROCESSING);
     return order.toJSON();
   } catch (err) {
     if (decremented.length > 0) {
@@ -133,6 +153,9 @@ export const cancelUserOrder = async (userId, idOrNumber) => {
   await order.save();
   await restoreStock(order.items);
 
+  const customer = await User.findById(order.user).select('name email');
+  await notifyOrderStatus(customer, order, ORDER_STATUS.CANCELLED);
+
   return order.toJSON();
 };
 
@@ -164,6 +187,9 @@ export const updateOrderStatus = async (idOrNumber, nextStatus) => {
   if (nextStatus === ORDER_STATUS.CANCELLED) {
     await restoreStock(order.items);
   }
+
+  await order.populate('user', 'name email');
+  await notifyOrderStatus(order.user, order, nextStatus);
 
   return order.toJSON();
 };

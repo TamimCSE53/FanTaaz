@@ -10,6 +10,7 @@ const links = [
   { to: adminRoute('categories'), label: 'Categories', end: true },
   { to: adminRoute('hero'), label: 'Hero carousel', end: true },
   { to: adminRoute('sales'), label: 'Mega sales', end: true },
+  { to: adminRoute('orders'), label: 'Orders', end: true },
   { to: adminRoute('users'), label: 'Users', end: true },
   { to: adminRoute('profile'), label: 'Profile', end: true },
 ];

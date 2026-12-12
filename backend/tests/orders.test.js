@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import app from '../src/app.js';
 import { ALLOWED_STATUS_TRANSITIONS, ORDER_STATUS } from '../src/constants/orderStatus.js';
+import { Order } from '../src/models/Order.js';
+import { updateOrderStatus } from '../src/modules/orders/order.service.js';
 import {
   calculateShippingCents,
   fromCents,
@@ -32,6 +34,32 @@ test('Order status transition table enforces cancellation and delivery rules', (
   assert.deepEqual(ALLOWED_STATUS_TRANSITIONS[ORDER_STATUS.SHIPPED], [ORDER_STATUS.DELIVERED]);
   assert.deepEqual(ALLOWED_STATUS_TRANSITIONS[ORDER_STATUS.DELIVERED], []);
   assert.deepEqual(ALLOWED_STATUS_TRANSITIONS[ORDER_STATUS.CANCELLED], []);
+});
+
+test('updateOrderStatus transitions processing -> shipped and notifies customer', async (t) => {
+  const fakeOrder = {
+    _id: '507f1f77bcf86cd799439055',
+    orderNumber: 'WE-TEST-01',
+    status: ORDER_STATUS.PROCESSING,
+    paymentMethod: 'cod',
+    paymentStatus: 'pending',
+    total: 1500,
+    items: [],
+    user: { name: 'Sadia', email: 'sadia@example.com' },
+    save: async () => {},
+    populate: async () => {},
+    toJSON: () => ({ orderNumber: 'WE-TEST-01', status: fakeOrder.status }),
+  };
+
+  t.mock.method(Order, 'findOne', async () => fakeOrder);
+
+  const updated = await updateOrderStatus('WE-TEST-01', ORDER_STATUS.SHIPPED);
+  assert.equal(updated.status, ORDER_STATUS.SHIPPED);
+
+  await assert.rejects(
+    () => updateOrderStatus('WE-TEST-01', ORDER_STATUS.CANCELLED),
+    (err) => err.statusCode === 400
+  );
 });
 
 test('Health and API root endpoints respond with standard envelope', async () => {

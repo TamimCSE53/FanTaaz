@@ -36,6 +36,7 @@ import ProductForm from './admin/ProductForm';
 import CategoriesPage from './admin/CategoriesPage';
 import HeroPage from './admin/HeroPage';
 import SalesPage from './admin/SalesPage';
+import OrdersPage from './admin/OrdersPage';
 import UsersPage from './admin/UsersPage';
 
 function ClientLayout() {
@@ -125,6 +126,7 @@ function App() {
                 <Route path="categories" element={<CategoriesPage />} />
                 <Route path="hero" element={<HeroPage />} />
                 <Route path="sales" element={<SalesPage />} />
+                <Route path="orders" element={<OrdersPage />} />
                 <Route path="users" element={<UsersPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>

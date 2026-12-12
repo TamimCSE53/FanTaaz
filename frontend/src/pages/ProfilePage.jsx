@@ -1,8 +1,10 @@
 // src/pages/ProfilePage.jsx
 import { useEffect, useId, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import * as ordersApi from '../api/orders';
 import { useAuth } from '../context/AuthContext';
-import { ADMIN_BASE } from '../utils/adminPath';
+import { ADMIN_BASE, adminRoute } from '../utils/adminPath';
+import { getId, money } from '../utils/format';
 
 const inputClass =
   'w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-700 focus:ring-3 focus:ring-blue-700/20 disabled:bg-slate-100 disabled:text-slate-500';
@@ -12,6 +14,27 @@ const btnGhost =
   'inline-flex cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-700 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+const ORDER_FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'processing', label: 'Processing' },
+  { value: 'shipped', label: 'Shipped' },
+  { value: 'delivered', label: 'Delivered' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
+
+const STATUS_BADGE = {
+  processing: 'bg-amber-100 text-amber-800',
+  shipped: 'bg-blue-100 text-blue-700',
+  delivered: 'bg-emerald-100 text-emerald-700',
+  cancelled: 'bg-rose-100 text-rose-700',
+};
+
+const STEPS = [
+  { key: 'processing', label: 'Order Placed' },
+  { key: 'shipped', label: 'Shipped / On the way' },
+  { key: 'delivered', label: 'Delivered' },
+];
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -35,12 +58,38 @@ export default function ProfilePage() {
   const [pwMsg, setPwMsg] = useState({ type: '', text: '' });
   const [savingPw, setSavingPw] = useState(false);
 
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [orderFilter, setOrderFilter] = useState('all');
+  const [orderError, setOrderError] = useState('');
+  const [cancellingId, setCancellingId] = useState(null);
+
   useEffect(() => {
     if (user) {
       setName(user.name ?? '');
       setAvatarUrl(user.avatar ?? '');
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!isLoggedIn || isAdmin) return undefined;
+    let active = true;
+    setOrdersLoading(true);
+    ordersApi
+      .getMyOrders()
+      .then((list) => {
+        if (active) setOrders(list);
+      })
+      .catch(() => {
+        if (active) setOrders([]);
+      })
+      .finally(() => {
+        if (active) setOrdersLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn, isAdmin]);
 
   if (loading) {
     return (
@@ -148,6 +197,24 @@ export default function ProfilePage() {
     await logout();
     navigate('/', { replace: true });
   };
+
+  const handleCancelOrder = async (order) => {
+    const id = getId(order);
+    if (!window.confirm(`Cancel order ${order.orderNumber}?`)) return;
+    setOrderError('');
+    setCancellingId(id);
+    try {
+      const updated = await ordersApi.cancelOrder(id);
+      setOrders((prev) => prev.map((o) => (getId(o) === id ? updated : o)));
+    } catch (err) {
+      setOrderError(err?.message || 'Unable to cancel order.');
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  const visibleOrders =
+    orderFilter === 'all' ? orders : orders.filter((o) => o.status === orderFilter);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 pb-10">
@@ -340,6 +407,159 @@ export default function ProfilePage() {
             {savingPw ? 'Updating...' : 'Update password'}
           </button>
         </form>
+      </section>
+
+      {/* Order History & Tracking */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Order History & Tracking</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {isAdmin
+                ? 'View and update all customer order statuses from the Admin Orders panel.'
+                : 'Track your orders through placement, shipping, and delivery.'}
+            </p>
+          </div>
+          {isAdmin && (
+            <Link to={adminRoute('orders')} className={btnPrimary}>
+              Manage Orders
+            </Link>
+          )}
+        </div>
+
+        {!isAdmin && (
+          <>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {ORDER_FILTERS.map((f) => {
+                const count =
+                  f.value === 'all'
+                    ? orders.length
+                    : orders.filter((o) => o.status === f.value).length;
+                const active = orderFilter === f.value;
+                return (
+                  <button
+                    key={f.value}
+                    type="button"
+                    onClick={() => setOrderFilter(f.value)}
+                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? 'bg-blue-700 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {f.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {orderError && (
+              <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600">
+                {orderError}
+              </p>
+            )}
+
+            <div className="mt-5 space-y-4">
+              {ordersLoading ? (
+                <p className="py-8 text-center text-sm text-slate-500">Loading your orders...</p>
+              ) : visibleOrders.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-300 px-4 py-10 text-center text-sm text-slate-500">
+                  {orders.length ? `No ${orderFilter} orders.` : 'You have not placed any orders yet.'}
+                </div>
+              ) : (
+                visibleOrders.map((order) => {
+                  const id = getId(order);
+                  const stepIdx = STEPS.findIndex((s) => s.key === order.status);
+                  const isCancelled = order.status === 'cancelled';
+
+                  return (
+                    <article key={id} className="rounded-2xl border border-slate-200 p-4 sm:p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                        <div>
+                          <p className="font-bold text-slate-900">{order.orderNumber}</p>
+                          <p className="text-xs text-slate-500">
+                            Placed on {formatDate(order.createdAt)} · Payment:{' '}
+                            <span className="uppercase">{order.paymentMethod}</span>
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                              STATUS_BADGE[order.status] ?? 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {order.status}
+                          </span>
+                          <span className="text-base font-bold text-slate-900">
+                            {money(order.total)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {!isCancelled ? (
+                        <div className="mt-4 grid grid-cols-3 gap-2">
+                          {STEPS.map((s, idx) => {
+                            const reached = stepIdx >= idx;
+                            return (
+                              <div key={s.key} className="space-y-1.5">
+                                <div
+                                  className={`h-1.5 rounded-full ${
+                                    reached ? 'bg-blue-700' : 'bg-slate-200'
+                                  }`}
+                                />
+                                <p
+                                  className={`text-[11px] font-semibold sm:text-xs ${
+                                    reached ? 'text-blue-700' : 'text-slate-400'
+                                  }`}
+                                >
+                                  {s.label}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs font-semibold text-rose-600">
+                          This order was cancelled.
+                        </p>
+                      )}
+
+                      <ul className="mt-4 space-y-1.5 text-sm text-slate-700">
+                        {(order.items ?? []).map((item, idx) => (
+                          <li key={`${item.product}-${idx}`} className="flex justify-between gap-3">
+                            <span className="truncate">
+                              {item.title} <span className="text-slate-400">× {item.qty}</span>
+                            </span>
+                            <span className="shrink-0 font-medium text-slate-900">
+                              {money(item.unitPrice * item.qty)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                        <span>
+                          Ship to: {order.shippingAddress?.fullName}, {order.shippingAddress?.line1},{' '}
+                          {order.shippingAddress?.city} ({order.shippingAddress?.phone})
+                        </span>
+                        {order.status === 'processing' && (
+                          <button
+                            type="button"
+                            disabled={cancellingId === id}
+                            onClick={() => handleCancelOrder(order)}
+                            className="cursor-pointer font-semibold text-rose-600 hover:underline disabled:opacity-50"
+                          >
+                            {cancellingId === id ? 'Cancelling...' : 'Cancel order'}
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })
+              )}
+            </div>
+          </>
+        )}
       </section>
     </div>
   );
