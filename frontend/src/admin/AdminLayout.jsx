@@ -11,6 +11,7 @@ const links = [
   { to: adminRoute('hero'), label: 'Hero carousel', end: true },
   { to: adminRoute('sales'), label: 'Mega sales', end: true },
   { to: adminRoute('users'), label: 'Users', end: true },
+  { to: adminRoute('profile'), label: 'Profile', end: true },
 ];
 
 export default function AdminLayout() {

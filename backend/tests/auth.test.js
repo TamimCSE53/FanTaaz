@@ -9,6 +9,7 @@ import { PendingSignup } from '../src/models/PendingSignup.js';
 import { User } from '../src/models/User.js';
 import { Otp } from '../src/models/Otp.js';
 import { sanitizeInput } from '../src/middleware/sanitize.js';
+import { changePassword } from '../src/modules/users/profile.service.js';
 import { login, startForgotPassword, startSignup } from '../src/modules/auth/auth.service.js';
 import {
   signAccessToken,
@@ -143,4 +144,25 @@ test('sanitizeInput strips MongoDB operator and dotted keys', () => {
   sanitizeInput(req, {}, () => {});
   assert.deepEqual(req.body, { email: 'a@b.com', nested: { ok: 2 } });
   assert.deepEqual(req.params, { id: '123' });
+});
+
+test('changePassword verifies currentPassword and hashes newPassword', async (t) => {
+  const oldHash = await bcrypt.hash('OldPass123!', 4);
+  const fakeUser = {
+    _id: '507f1f77bcf86cd799439011',
+    passwordHash: oldHash,
+    save: async () => {},
+  };
+
+  t.mock.method(User, 'findById', () => ({ select: async () => fakeUser }));
+  t.mock.method(RefreshToken, 'updateMany', async () => ({}));
+
+  await assert.rejects(
+    () => changePassword(fakeUser._id, { currentPassword: 'WrongPassword', newPassword: 'NewPass123!' }),
+    (err) => err.statusCode === 400 && /current password is incorrect/i.test(err.message)
+  );
+
+  await changePassword(fakeUser._id, { currentPassword: 'OldPass123!', newPassword: 'NewPass123!' });
+  assert.notEqual(fakeUser.passwordHash, 'NewPass123!');
+  assert.equal(await bcrypt.compare('NewPass123!', fakeUser.passwordHash), true);
 });

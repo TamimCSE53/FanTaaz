@@ -1,8 +1,8 @@
 // src/pages/VerifyPage.jsx
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth, RESEND_COOLDOWN_MS } from '../context/AuthContext';
-import { ADMIN_LOGIN_PATH } from '../utils/adminPath';
+import { ADMIN_BASE, ADMIN_LOGIN_PATH } from '../utils/adminPath';
 import AuthLayout, { authButton } from '../components/AuthLayout';
 
 const LENGTH = 6;
@@ -14,11 +14,11 @@ const formatTime = (seconds) => {
 };
 
 export default function VerifyPage() {
-  const navigate = useNavigate();
-  const { pending, verifyCode, resendCode, cancelVerification } = useAuth();
+  const { pending, isLoggedIn, isAdmin, verifyCode, resendCode, cancelVerification } = useAuth();
   const [digits, setDigits] = useState(Array(LENGTH).fill(''));
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [redirectTo, setRedirectTo] = useState(null);
   const [now, setNow] = useState(Date.now());
   const inputs = useRef([]);
 
@@ -44,14 +44,15 @@ export default function VerifyPage() {
     setError('');
     setInfo('');
     try {
-      const { next } = await verifyCode(code);
-      navigate(next || '/', { replace: true });
+      const { next, user } = await verifyCode(code);
+      const fallback = user?.role === 'admin' ? ADMIN_BASE : '/';
+      setRedirectTo(next || fallback);
     } catch (err) {
       setError(err?.message || 'Verification failed.');
       setDigits(Array(LENGTH).fill(''));
       inputs.current[0]?.focus();
     }
-  }, [pending, expired, code, verifyCode, navigate]);
+  }, [pending, expired, code, verifyCode]);
 
   // Submit automatically once all 6 digits are entered.
   useEffect(() => {
@@ -60,7 +61,10 @@ export default function VerifyPage() {
     }
   }, [code, expired, submit]);
 
-  if (!pending) return <Navigate to="/signup" replace />;
+  if (redirectTo) return <Navigate to={redirectTo} replace />;
+  if (!pending) {
+    return <Navigate to={isAdmin ? ADMIN_BASE : isLoggedIn ? '/' : '/signup'} replace />;
+  }
 
   const setDigit = (i, value) => {
     const clean = value.replace(/\D/g, '');

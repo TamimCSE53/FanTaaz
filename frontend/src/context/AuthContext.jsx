@@ -186,6 +186,36 @@ export function AuthProvider({ children }) {
     }
   }, [user?.role]);
 
+  const updateProfile = useCallback(
+    async (payload) => {
+      const updated = await authApi.updateProfile(payload, {
+        isAdmin: user?.role === 'admin',
+      });
+      setUser(updated);
+      return updated;
+    },
+    [user?.role]
+  );
+
+  const uploadAvatar = useCallback(
+    async (file) => {
+      const updated = await authApi.uploadAvatar(file, {
+        isAdmin: user?.role === 'admin',
+      });
+      setUser(updated);
+      return updated;
+    },
+    [user?.role]
+  );
+
+  const changePassword = useCallback(
+    async (payload) =>
+      authApi.changePassword(payload, {
+        isAdmin: user?.role === 'admin',
+      }),
+    [user?.role]
+  );
+
   const value = useMemo(
     () => ({
       user,
@@ -200,6 +230,9 @@ export function AuthProvider({ children }) {
       resendCode,
       cancelVerification,
       logout,
+      updateProfile,
+      uploadAvatar,
+      changePassword,
     }),
     [
       user,
@@ -212,6 +245,9 @@ export function AuthProvider({ children }) {
       resendCode,
       cancelVerification,
       logout,
+      updateProfile,
+      uploadAvatar,
+      changePassword,
     ]
   );
 

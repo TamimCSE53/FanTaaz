@@ -2,6 +2,7 @@
 import { env } from '../../config/env.js';
 import { authCookieOptions } from '../../services/token.service.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
+import * as profileService from '../users/profile.service.js';
 import * as authService from './auth.service.js';
 
 const ACCESS_COOKIE = 'accessToken';
@@ -115,4 +116,19 @@ export const logout = asyncHandler(async (req, res) => {
 
 export const me = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, data: { user: req.user.toJSON() } });
+});
+
+export const updateProfile = asyncHandler(async (req, res) => {
+  const user = await profileService.updateProfile(req.user._id, req.body);
+  res.status(200).json({ success: true, data: { user } });
+});
+
+export const uploadAvatar = asyncHandler(async (req, res) => {
+  const data = await profileService.updateAvatar(req.user._id, req.uploadedImage);
+  res.status(200).json({ success: true, data });
+});
+
+export const updatePassword = asyncHandler(async (req, res) => {
+  const data = await profileService.changePassword(req.user._id, req.body);
+  res.status(200).json({ success: true, message: data.message });
 });

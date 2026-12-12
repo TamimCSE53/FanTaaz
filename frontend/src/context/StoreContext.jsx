@@ -55,13 +55,22 @@ export function StoreProvider({ children }) {
     let active = true;
     const loadAdminData = async () => {
       try {
-        const [products, announcements, users] = await Promise.all([
+        const [categories, products, heroSlides, announcements, users] = await Promise.all([
+          catalogApi.getAdminCategories(),
           catalogApi.getAdminProducts(),
+          catalogApi.getAdminHeroSlides(),
           catalogApi.getAdminAnnouncements(),
           catalogApi.getAdminUsers(),
         ]);
         if (active) {
-          setData((prev) => ({ ...prev, products, announcements, users }));
+          setData((prev) => ({
+            ...prev,
+            categories,
+            products,
+            heroSlides,
+            announcements,
+            users,
+          }));
         }
       } catch {
         // Ignore if session expired

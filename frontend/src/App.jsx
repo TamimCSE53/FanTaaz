@@ -28,6 +28,7 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import VerifyPage from './pages/VerifyPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ProfilePage from './pages/ProfilePage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminLayout from './admin/AdminLayout';
 import ProductsPage from './admin/ProductsPage';
@@ -41,7 +42,7 @@ function ClientLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { categories, announcements } = useStore();
-  const { isLoggedIn, user, logout } = useAuth();
+  const { isLoggedIn, user } = useAuth();
   const { count } = useCart();
 
   useEffect(() => {
@@ -68,7 +69,7 @@ function ClientLayout() {
           user={user}
           onLogin={() => navigate('/login')}
           onSignup={() => navigate('/signup')}
-          onProfile={() => window.confirm('Log out of your account?') && logout()}
+          onProfile={() => navigate('/profile')}
           onCart={() => navigate('/cart')}
           onTrack={() => navigate('/track')}
         />
@@ -100,6 +101,7 @@ function App() {
                 <Route path="returns" element={<SupportPage topic="returns" />} />
                 <Route path="shipping" element={<SupportPage topic="shipping" />} />
                 <Route path="faq" element={<SupportPage topic="faq" />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               <Route path="login" element={<LoginPage />} />
@@ -124,6 +126,7 @@ function App() {
                 <Route path="hero" element={<HeroPage />} />
                 <Route path="sales" element={<SalesPage />} />
                 <Route path="users" element={<UsersPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />

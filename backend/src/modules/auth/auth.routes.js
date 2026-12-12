@@ -2,7 +2,9 @@
 import { Router } from 'express';
 import { authRateLimit, otpRateLimit } from '../../middleware/rateLimit.js';
 import { requireAuth } from '../../middleware/requireAuth.js';
+import { parseImageUpload } from '../../middleware/upload.js';
 import { validate } from '../../middleware/validate.js';
+import { changePasswordSchema, updateProfileSchema } from '../users/profile.service.js';
 import * as controller from './auth.controller.js';
 import {
   forgotPasswordSchema,
@@ -44,5 +46,8 @@ router.post(
 router.post('/refresh', authRateLimit, validate({ body: refreshSchema }), controller.refresh);
 router.post('/logout', controller.logout);
 router.get('/me', requireAuth, controller.me);
+router.patch('/profile', requireAuth, validate({ body: updateProfileSchema }), controller.updateProfile);
+router.post('/avatar', requireAuth, parseImageUpload, controller.uploadAvatar);
+router.patch('/password', requireAuth, validate({ body: changePasswordSchema }), controller.updatePassword);
 
 export default router;

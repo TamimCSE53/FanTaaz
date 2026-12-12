@@ -42,6 +42,8 @@ app.use('/api/payments/webhook', paymentWebhookRouter);
 
 // Image uploads allow up to 2 MB binary or 4 MB base64 JSON payloads.
 app.use('/api/admin/uploads', uploadBodyParser);
+app.use('/api/auth/avatar', uploadBodyParser);
+app.use('/api/admin/auth/avatar', uploadBodyParser);
 
 app.use(express.json({ limit: '100kb' }));
 app.use(sanitizeInput);
