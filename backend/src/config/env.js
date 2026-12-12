@@ -26,6 +26,8 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_USER: z.string().trim().optional(),
   SMTP_PASS: z.string().optional(),
+  BREVO_API_KEY: z.string().trim().optional(),
+  RESEND_API_KEY: z.string().trim().optional(),
   MAIL_FROM: z.string().trim().default('Wasir Express <no-reply@wasirexpress.com>'),
 
   ADMIN_EMAIL: z.email({ message: 'ADMIN_EMAIL must be a valid email' }).default('admin@wasirexpress.com'),
@@ -59,8 +61,13 @@ if (data.JWT_ACCESS_SECRET === data.JWT_ADMIN_SECRET) {
 
 const isProduction = data.NODE_ENV === 'production';
 
-if (isProduction && (!data.SMTP_HOST || !data.SMTP_USER || !data.SMTP_PASS)) {
-  throw new Error('SMTP_HOST, SMTP_USER, and SMTP_PASS are required in production for OTP emails');
+const hasSmtp = Boolean(data.SMTP_HOST && data.SMTP_USER && data.SMTP_PASS);
+const hasHttpEmail = Boolean(data.BREVO_API_KEY || data.RESEND_API_KEY);
+
+if (isProduction && !hasSmtp && !hasHttpEmail) {
+  throw new Error(
+    'Email delivery config required in production (BREVO_API_KEY, RESEND_API_KEY, or SMTP_*)'
+  );
 }
 
 export const env = Object.freeze({

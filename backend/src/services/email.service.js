@@ -24,6 +24,60 @@ const PURPOSE_COPY = {
   },
 };
 
+const parseSender = (mailFrom) => {
+  const match = String(mailFrom || '').match(/^"?([^"<]+)"?\s*<([^>]+)>$/);
+  if (match) {
+    return { name: match[1].trim(), email: match[2].trim() };
+  }
+  return { name: 'Wasir Express', email: String(mailFrom || '').trim() };
+};
+
+const sendViaBrevo = async ({ to, subject, text, html }) => {
+  const sender = parseSender(env.MAIL_FROM);
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to }],
+      subject,
+      textContent: text,
+      htmlContent: html,
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`Brevo API error (${res.status}): ${body}`);
+  }
+};
+
+const sendViaResend = async ({ to, subject, text, html }) => {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: env.MAIL_FROM,
+      to: [to],
+      subject,
+      text,
+      html,
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`Resend API error (${res.status}): ${body}`);
+  }
+};
+
 export const sendOtpEmail = async ({ to, code, purpose }) => {
   const copy = PURPOSE_COPY[purpose] ?? {
     subject: 'Your Wasir Express verification code',
@@ -50,15 +104,21 @@ export const sendOtpEmail = async ({ to, code, purpose }) => {
     return { sent: false, devCode: env.isDevelopment ? code : undefined };
   }
 
-  const transporter = getMailer();
   try {
-    await transporter.sendMail({
-      from: env.MAIL_FROM,
-      to,
-      subject: copy.subject,
-      text,
-      html,
-    });
+    if (env.BREVO_API_KEY) {
+      await sendViaBrevo({ to, subject: copy.subject, text, html });
+    } else if (env.RESEND_API_KEY) {
+      await sendViaResend({ to, subject: copy.subject, text, html });
+    } else {
+      const transporter = getMailer();
+      await transporter.sendMail({
+        from: env.MAIL_FROM,
+        to,
+        subject: copy.subject,
+        text,
+        html,
+      });
+    }
   } catch (err) {
     logger.error({ err, to, purpose }, 'Failed to send OTP email');
     throw ApiError.unavailable('Unable to send verification email right now. Please try again.');
