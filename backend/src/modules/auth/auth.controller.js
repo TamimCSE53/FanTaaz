@@ -1,6 +1,6 @@
 // src/modules/auth/auth.controller.js
 import { env } from '../../config/env.js';
-import { authCookieOptions } from '../../services/token.service.js';
+import { authCookieOptions, clearCookieOptions } from '../../services/token.service.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import * as profileService from '../users/profile.service.js';
 import * as authService from './auth.service.js';
@@ -15,8 +15,9 @@ const setSessionCookies = (res, { accessToken, refreshToken }) => {
 };
 
 const clearSessionCookies = (res) => {
-  res.clearCookie(ACCESS_COOKIE, { path: '/' });
-  res.clearCookie(REFRESH_COOKIE, { path: '/' });
+  const opts = clearCookieOptions();
+  res.clearCookie(ACCESS_COOKIE, opts);
+  res.clearCookie(REFRESH_COOKIE, opts);
 };
 
 const sendSessionResponse = (res, session) => {

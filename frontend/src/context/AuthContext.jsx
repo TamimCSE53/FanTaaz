@@ -181,10 +181,11 @@ export function AuthProvider({ children }) {
     } catch {
       // Clear local session even if request fails
     } finally {
+      savePending(null);
       tokenStore.clearAll();
       setUser(null);
     }
-  }, [user?.role]);
+  }, [user?.role, savePending]);
 
   const updateProfile = useCallback(
     async (payload) => {

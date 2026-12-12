@@ -114,10 +114,14 @@ export const revokeAllUserTokens = async (userId) => {
   await RefreshToken.updateMany({ user: userId, revokedAt: null }, { revokedAt: new Date() });
 };
 
-export const authCookieOptions = (maxAgeMs) => ({
+export const clearCookieOptions = () => ({
   httpOnly: true,
   sameSite: env.isProduction ? 'none' : 'lax',
   secure: env.isProduction,
-  maxAge: maxAgeMs,
   path: '/',
+});
+
+export const authCookieOptions = (maxAgeMs) => ({
+  ...clearCookieOptions(),
+  maxAge: maxAgeMs,
 });

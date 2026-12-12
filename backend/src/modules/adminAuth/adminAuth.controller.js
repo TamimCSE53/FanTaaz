@@ -1,5 +1,5 @@
 // src/modules/adminAuth/adminAuth.controller.js
-import { authCookieOptions } from '../../services/token.service.js';
+import { authCookieOptions, clearCookieOptions } from '../../services/token.service.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import * as profileService from '../users/profile.service.js';
 import * as adminAuthService from './adminAuth.service.js';
@@ -39,7 +39,7 @@ export const resendOtp = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-  res.clearCookie(ADMIN_COOKIE, { path: '/' });
+  res.clearCookie(ADMIN_COOKIE, clearCookieOptions());
   res.status(200).json({ success: true, message: 'Admin logged out.' });
 });
 

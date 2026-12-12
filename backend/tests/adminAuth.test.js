@@ -57,3 +57,33 @@ test('Protected admin routes reject unauthenticated requests', async () => {
     await new Promise((r) => server.close(r));
   }
 });
+
+test('Admin and customer logout clear auth cookies with matching attributes', async () => {
+  const server = app.listen(0);
+  try {
+    const { port } = server.address();
+    const post = (path) =>
+      new Promise((resolve, reject) => {
+        const req = http.request(
+          { hostname: '127.0.0.1', port, path, method: 'POST' },
+          (res) => {
+            res.resume();
+            res.on('end', () => resolve({ status: res.statusCode, cookies: res.headers['set-cookie'] || [] }));
+          }
+        );
+        req.on('error', reject);
+        req.end();
+      });
+
+    const adminOut = await post('/api/admin/auth/logout');
+    assert.equal(adminOut.status, 200);
+    assert.ok(adminOut.cookies.some((c) => c.startsWith('adminToken=;') && c.includes('HttpOnly')));
+
+    const userOut = await post('/api/auth/logout');
+    assert.equal(userOut.status, 200);
+    assert.ok(userOut.cookies.some((c) => c.startsWith('accessToken=;') && c.includes('HttpOnly')));
+    assert.ok(userOut.cookies.some((c) => c.startsWith('refreshToken=;') && c.includes('HttpOnly')));
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
