@@ -329,9 +329,9 @@ export default function OrdersPage() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleDeleteOrder(order)}
-                      className={btnDanger}
+                      className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {isBusy ? 'Working...' : 'Delete'}
+                      {isBusy ? 'Deleting...' : 'Delete Order'}
                     </button>
                   </div>
                 </div>
