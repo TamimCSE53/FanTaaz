@@ -31,7 +31,13 @@ export const verifyAccessToken = (token) =>
 
 export const signAdminToken = (user) =>
   jwt.sign(
-    { sub: user.id ?? user._id.toString(), role: user.role, email: user.email, scope: 'admin' },
+    {
+      sub: user.id ?? user._id.toString(),
+      role: user.role,
+      email: user.email,
+      scope: 'admin',
+      tv: user.adminTokenVersion ?? 0,
+    },
     env.JWT_ADMIN_SECRET,
     { expiresIn: env.JWT_ADMIN_EXPIRES }
   );

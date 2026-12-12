@@ -67,15 +67,17 @@ export function AuthProvider({ children }) {
           }
         }
 
-        // Fall back to httpOnly refresh cookie if present
-        try {
-          const data = await authApi.refreshSession();
-          if (active && data?.user) {
-            tokenStore.setCustomer(data.accessToken);
-            setUser(data.user);
+        // Fall back to httpOnly refresh cookie if present (customer routes only)
+        if (!isAdminPath(window.location.pathname)) {
+          try {
+            const data = await authApi.refreshSession();
+            if (active && data?.user) {
+              tokenStore.setCustomer(data.accessToken);
+              setUser(data.user);
+            }
+          } catch {
+            // Not signed in
           }
-        } catch {
-          // Not signed in
         }
       } finally {
         if (active) setLoading(false);

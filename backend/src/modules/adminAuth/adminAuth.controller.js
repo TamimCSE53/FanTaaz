@@ -1,5 +1,10 @@
 // src/modules/adminAuth/adminAuth.controller.js
-import { authCookieOptions, clearCookieOptions } from '../../services/token.service.js';
+import { User } from '../../models/User.js';
+import {
+  authCookieOptions,
+  clearCookieOptions,
+  verifyAdminToken,
+} from '../../services/token.service.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import * as profileService from '../users/profile.service.js';
 import * as adminAuthService from './adminAuth.service.js';
@@ -39,6 +44,19 @@ export const resendOtp = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
+  const header = req.headers.authorization;
+  const bearer = typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7).trim() : null;
+  const token = bearer || req.cookies?.[ADMIN_COOKIE];
+
+  if (token) {
+    try {
+      const payload = verifyAdminToken(token);
+      await User.updateOne({ _id: payload.sub }, { $inc: { adminTokenVersion: 1 } });
+    } catch {
+      // Ignore invalid or already-expired token on logout
+    }
+  }
+
   res.clearCookie(ADMIN_COOKIE, clearCookieOptions());
   res.status(200).json({ success: true, message: 'Admin logged out.' });
 });

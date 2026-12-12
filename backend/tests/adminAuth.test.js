@@ -5,6 +5,7 @@ import http from 'node:http';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { ROLES } from '../src/constants/roles.js';
+import { User } from '../src/models/User.js';
 import { startAdminLogin, verifyAdminLogin } from '../src/modules/adminAuth/adminAuth.service.js';
 import {
   signAccessToken,
@@ -83,6 +84,58 @@ test('Admin and customer logout clear auth cookies with matching attributes', as
     assert.equal(userOut.status, 200);
     assert.ok(userOut.cookies.some((c) => c.startsWith('accessToken=;') && c.includes('HttpOnly')));
     assert.ok(userOut.cookies.some((c) => c.startsWith('refreshToken=;') && c.includes('HttpOnly')));
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('Replayed adminToken is rejected after admin logout bumps adminTokenVersion', async (t) => {
+  let tokenVersion = 0;
+  const adminUser = {
+    _id: '507f1f77bcf86cd799439099',
+    id: '507f1f77bcf86cd799439099',
+    role: ROLES.ADMIN,
+    email: env.ADMIN_EMAIL,
+    get adminTokenVersion() {
+      return tokenVersion;
+    },
+    toJSON() {
+      return { id: this.id, role: this.role, email: this.email };
+    },
+  };
+
+  t.mock.method(User, 'updateOne', async () => {
+    tokenVersion += 1;
+    return { modifiedCount: 1 };
+  });
+  t.mock.method(User, 'findById', async () => adminUser);
+
+  const token = signAdminToken(adminUser);
+  const server = app.listen(0);
+  try {
+    const { port } = server.address();
+    const call = (method, path) =>
+      new Promise((resolve, reject) => {
+        const req = http.request(
+          {
+            hostname: '127.0.0.1',
+            port,
+            path,
+            method,
+            headers: { Authorization: `Bearer ${token}` },
+          },
+          (res) => {
+            res.resume();
+            res.on('end', () => resolve(res.statusCode));
+          }
+        );
+        req.on('error', reject);
+        req.end();
+      });
+
+    assert.equal(await call('GET', '/api/admin/auth/me'), 200);
+    assert.equal(await call('POST', '/api/admin/auth/logout'), 200);
+    assert.equal(await call('GET', '/api/admin/auth/me'), 401);
   } finally {
     await new Promise((r) => server.close(r));
   }

@@ -39,6 +39,9 @@ export const requireAdmin = asyncHandler(async (req, res, next) => {
   if (!user || user.role !== ROLES.ADMIN || user.email !== env.ADMIN_EMAIL) {
     throw ApiError.forbidden('You do not have admin permission.');
   }
+  if ((payload.tv ?? 0) !== (user.adminTokenVersion ?? 0)) {
+    throw ApiError.unauthorized('Admin session has been logged out.');
+  }
 
   req.user = user;
   next();
