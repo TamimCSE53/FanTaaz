@@ -80,7 +80,7 @@ export default function HeroCarousel({
       }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="group relative isolate min-h-[420px] h-[440px] w-full select-none overflow-hidden rounded-2xl bg-slate-900 shadow-2xl shadow-slate-900/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:h-[480px] lg:h-[560px] lg:rounded-3xl"
+      className="group relative isolate min-h-[340px] h-[360px] w-full select-none overflow-hidden rounded-2xl bg-slate-900 shadow-xl shadow-slate-900/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 sm:h-[400px] lg:h-[430px] lg:rounded-3xl"
     >
       <AnimatePresence initial={false} custom={{ dir, flow }}>
         <motion.div
@@ -161,7 +161,7 @@ export default function HeroCarousel({
                     <button
                       type="button"
                       onClick={() => onCtaClick?.(slide)}
-                      className="cursor-pointer rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-7 sm:py-3.5"
+                      className="cursor-pointer rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-3 text-sm font-bold text-white shadow-xl shadow-orange-500/30 transition hover:-translate-y-0.5 hover:from-orange-600 hover:to-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-7 sm:py-3.5"
                     >
                       {slide.cta}
                     </button>

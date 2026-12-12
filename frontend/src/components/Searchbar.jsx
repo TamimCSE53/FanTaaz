@@ -13,7 +13,7 @@ function Highlight({ text = '', terms = [] }) {
   const pattern = new RegExp(`(${terms.map(escapeRegExp).join('|')})`, 'gi');
   return text.split(pattern).map((part, i) =>
     i % 2 === 1 ? (
-      <mark key={i} className="bg-transparent font-bold text-blue-700">
+      <mark key={i} className="bg-transparent font-bold text-orange-600">
         {part}
       </mark>
     ) : (
@@ -24,7 +24,7 @@ function Highlight({ text = '', terms = [] }) {
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute left-3.5 size-[18px] text-slate-500 transition-colors group-focus-within:text-blue-700" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute left-3.5 size-[18px] text-slate-400 transition-colors group-focus-within:text-orange-500" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
       <line x1="21" y1="21" x2="16.65" y2="16.65" />
     </svg>
@@ -156,7 +156,7 @@ export default function SearchBar({
             autoCapitalize="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="h-11 w-full min-w-0 appearance-none rounded-[10px] border border-slate-300 bg-white pl-10 pr-10 text-[15px] text-slate-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 hover:border-slate-400 focus:border-blue-700 focus:ring-3 focus:ring-blue-700/25 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+            className="h-11 w-full min-w-0 appearance-none rounded-xl border border-slate-300 bg-slate-50/70 pl-10 pr-10 text-[15px] text-slate-900 outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-slate-400 hover:border-slate-400 focus:border-orange-500 focus:bg-white focus:ring-3 focus:ring-orange-500/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
           />
 
           {trimmed && (
@@ -174,7 +174,7 @@ export default function SearchBar({
         <button
           type="submit"
           disabled={!trimmed}
-          className="h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-[10px] bg-blue-700 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-50 max-sm:px-3.5"
+          className="h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 text-[15px] font-semibold text-white shadow-sm shadow-orange-500/25 transition hover:from-orange-600 hover:to-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 disabled:cursor-not-allowed disabled:opacity-50 max-sm:px-3.5"
         >
           Search
         </button>
@@ -204,7 +204,7 @@ export default function SearchBar({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => search(title, productId)}
                       className={`flex cursor-pointer items-center gap-3 rounded-xl p-2.5 transition ${
-                        i === active ? 'bg-blue-50' : 'hover:bg-slate-50'
+                        i === active ? 'bg-orange-50' : 'hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">
@@ -240,7 +240,7 @@ export default function SearchBar({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => search(trimmed)}
-                className="block w-full cursor-pointer border-t border-slate-100 px-4 py-3 text-left text-sm font-semibold text-blue-700 transition hover:bg-slate-50"
+                className="block w-full cursor-pointer border-t border-slate-100 px-4 py-3 text-left text-sm font-semibold text-orange-600 transition hover:bg-slate-50"
               >
                 See all results for “{trimmed}”
               </button>

@@ -16,7 +16,7 @@ const chevron = (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="size-4 shrink-0 text-slate-400 transition group-hover:text-blue-700"
+    className="size-4 shrink-0 text-slate-400 transition group-hover:text-orange-600"
     aria-hidden="true"
   >
     <path d="M9 18l6-6-6-6" />
@@ -24,7 +24,7 @@ const chevron = (
 );
 
 const rowClass =
-  'group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:bg-blue-50 focus-visible:text-blue-700 focus-visible:outline-none';
+  'group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:bg-orange-50 focus-visible:text-orange-600 focus-visible:outline-none';
 
 function MenuItem({ item, onNavigate }) {
   const [open, setOpen] = useState(false);
@@ -181,7 +181,7 @@ export default function ProductsDropdown({ categories = [], label = 'Our Product
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="flex h-11 cursor-pointer items-center gap-2.5 rounded-[10px] bg-gradient-to-r from-blue-700 to-indigo-700 px-5 text-sm font-semibold text-white shadow-md shadow-blue-700/25 transition hover:from-blue-800 hover:to-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+        className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-4" aria-hidden="true">
           <line x1="3" y1="6" x2="21" y2="6" />

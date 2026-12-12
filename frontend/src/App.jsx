@@ -60,7 +60,7 @@ function ClientLayout() {
   }));
 
   return (
-    <div className="flex min-h-screen w-full min-w-0 flex-col bg-slate-100">
+    <div className="flex min-h-screen w-full min-w-0 flex-col bg-[#f4f6fb]">
       {/* Sticky only on tablets and up, so phones keep most of the screen for content */}
       <div className="z-50 md:sticky md:top-0">
         <HeaderCarousel messages={messages} />

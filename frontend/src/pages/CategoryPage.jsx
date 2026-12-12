@@ -26,8 +26,8 @@ const SORT_OPTIONS = [
 
 const rangeInput =
   'pointer-events-none absolute inset-0 h-2 w-full appearance-none bg-transparent outline-none disabled:pointer-events-none ' +
-  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:-mt-[6px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-blue-700 [&::-webkit-slider-thumb]:shadow-md ' +
-  '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-blue-700';
+  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:-mt-[6px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-orange-500 [&::-webkit-slider-thumb]:shadow-md ' +
+  '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-orange-500';
 
 function FilterPanel({ bounds, lo, hi, onMin, onMax, onlySale, onSaleOnly, onReset }) {
   const span = Math.max(bounds.max - bounds.min, 1);
@@ -39,7 +39,7 @@ function FilterPanel({ bounds, lo, hi, onMin, onMax, onlySale, onSaleOnly, onRes
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">Price range</h3>
         <div className="relative mt-5 h-2 rounded-full bg-slate-200">
           <div
-            className="absolute inset-y-0 rounded-full bg-gradient-to-r from-blue-700 to-indigo-700"
+            className="absolute inset-y-0 rounded-full bg-gradient-to-r from-orange-500 to-amber-500"
             style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }}
           />
           <input

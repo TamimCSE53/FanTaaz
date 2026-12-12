@@ -19,10 +19,10 @@ export default function HeaderCarousel({ messages = [], speed = 35 }) {
     <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {group.map((text, i) => (
         <span key={`${i}-${text}`} className="flex items-center whitespace-nowrap">
-          <span className="font-display text-2xl uppercase tracking-wider md:text-3xl">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-100 sm:text-[13px]">
             {text}
           </span>
-          <span className="mx-8 text-xl text-amber-300" aria-hidden="true">
+          <span className="mx-6 text-xs text-orange-400" aria-hidden="true">
             ◆
           </span>
         </span>
@@ -33,7 +33,7 @@ export default function HeaderCarousel({ messages = [], speed = 35 }) {
   return (
     <section
       aria-label="Announcements"
-      className="relative w-full overflow-hidden bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 py-3 text-white shadow-md md:py-4"
+      className="relative w-full overflow-hidden border-b border-slate-800 bg-slate-900 py-2 text-white"
     >
       <div
         className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none"

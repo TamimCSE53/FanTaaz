@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import logo from '../assets/logo.png';
 
 export const authInput =
-  'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-700 focus:ring-3 focus:ring-blue-700/20 disabled:bg-slate-100 disabled:text-slate-500';
+  'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-500 focus:ring-3 focus:ring-orange-500/20 disabled:bg-slate-100 disabled:text-slate-500';
 
 export const authButton =
-  'w-full cursor-pointer rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-700/25 transition hover:from-blue-800 hover:to-indigo-800 disabled:cursor-not-allowed disabled:opacity-50';
+  'w-full cursor-pointer rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:from-orange-600 hover:to-amber-600 disabled:cursor-not-allowed disabled:opacity-50';
 
 export function AuthField({ label, hint, error, children }) {
   return (
@@ -21,7 +21,7 @@ export function AuthField({ label, hint, error, children }) {
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-orange-50/40 to-amber-50/50 px-4 py-12">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-8 flex justify-center" aria-label="FanTaaz home">
           <img src={logo} alt="FanTaaz" className="h-12 w-auto object-contain" />

@@ -57,10 +57,10 @@ export function CartProvider({ children }) {
   }, [isLoggedIn, isAdmin]);
 
   const addToCart = useCallback(
-    async (product) => {
+    async (product, qty = 1, { silent = false } = {}) => {
       if (!isLoggedIn) {
         navigate('/login');
-        return;
+        return false;
       }
       if (isAdmin) {
         setToast({
@@ -68,24 +68,29 @@ export function CartProvider({ children }) {
           kind: 'error',
           title: 'Sign in with a customer account to add items to cart.',
         });
-        return;
+        return false;
       }
       const productId = getId(product);
-      if (!productId) return;
+      if (!productId) return false;
+      const safeQty = Math.min(Math.max(Math.round(Number(qty) || 1), 1), MAX_QTY);
       try {
-        const next = await cartApi.addCartItem(productId, 1);
+        const next = await cartApi.addCartItem(productId, safeQty);
         setCart(next);
-        setToast({
-          id: Date.now(),
-          kind: 'success',
-          title: product?.title || 'Product',
-        });
+        if (!silent) {
+          setToast({
+            id: Date.now(),
+            kind: 'success',
+            title: safeQty > 1 ? `${product?.title || 'Product'} (×${safeQty})` : product?.title || 'Product',
+          });
+        }
+        return true;
       } catch (err) {
         setToast({
           id: Date.now(),
           kind: 'error',
           title: err?.message || 'Unable to add item to cart.',
         });
+        return false;
       }
     },
     [isLoggedIn, isAdmin, navigate]
@@ -187,7 +192,7 @@ export function CartProvider({ children }) {
               <Link
                 to="/cart"
                 onClick={() => setToast(null)}
-                className="shrink-0 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                className="shrink-0 rounded-lg bg-orange-50 px-2.5 py-1.5 text-xs font-semibold text-orange-600 transition hover:bg-orange-100"
               >
                 View cart
               </Link>

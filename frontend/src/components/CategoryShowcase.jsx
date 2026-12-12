@@ -11,9 +11,9 @@ function ExploreCard({ to, count }) {
   return (
     <Link
       to={to}
-      className="group flex min-h-[210px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-4 text-center transition hover:border-blue-500 hover:shadow-xl hover:shadow-blue-900/10 sm:min-h-[280px] sm:gap-4 sm:p-6"
+      className="group flex min-h-[210px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-orange-200 bg-gradient-to-br from-orange-50/70 to-amber-50/70 p-4 text-center transition hover:border-orange-400 hover:shadow-lg hover:shadow-orange-900/5 sm:min-h-[280px] sm:gap-4 sm:p-6"
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-lg shadow-blue-700/30 transition group-hover:scale-110 sm:size-14">
+      <span className="flex size-12 items-center justify-center rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25 transition group-hover:scale-110 sm:size-14">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -66,28 +66,30 @@ export default function CategoryShowcase({
     .slice(0, SLOTS);
 
   const to = `/category/${categoryId}`;
-  const emptyCount = Math.max(0, SLOTS - latest.length);
 
   return (
     <section className="mt-10 sm:mt-14">
       <div className="mb-5 flex items-center justify-between gap-4 sm:mb-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-md shadow-blue-700/25 sm:size-11">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-orange-400 shadow-sm sm:size-11">
             <CategoryIcon name={category.name} className="size-5" />
           </span>
-          <h2 className="truncate text-xl font-bold text-slate-900 sm:text-3xl">
-            {category.name}
-          </h2>
+          <div>
+            <h2 className="truncate text-xl font-extrabold text-slate-900 sm:text-2xl">
+              {category.name}
+            </h2>
+            <p className="text-xs text-slate-500">{safeProducts.length} available items</p>
+          </div>
         </div>
         <Link
           to={to}
-          className="shrink-0 whitespace-nowrap text-sm font-semibold text-blue-700 transition hover:underline"
+          className="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-slate-700 transition hover:border-orange-300 hover:text-orange-600 sm:text-sm"
         >
-          View all
+          View all →
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {latest.map((p, idx) => (
           <ProductCard
             key={getId(p) ?? `product-${idx}`}
@@ -97,9 +99,7 @@ export default function CategoryShowcase({
           />
         ))}
 
-        {Array.from({ length: emptyCount }, (_, i) => (
-          <EmptySlot key={`empty-${i}`} to={to} categoryName={category.name} />
-        ))}
+        {safeProducts.length === 0 && <EmptySlot to={to} categoryName={category.name} />}
 
         <ExploreCard to={to} count={safeProducts.length} />
       </div>

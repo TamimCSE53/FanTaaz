@@ -22,12 +22,16 @@ function PlaceholderIcon() {
   );
 }
 
-export default function ProductCard({ product, onView, onAddToCart }) {
+export default function ProductCard({ product, categoryName, onView, onAddToCart }) {
   if (!product) return null;
 
-  const { title, image, price, discount = 0 } = product;
+  const { title, image, price, discount = 0, stock } = product;
   const numericDiscount = Number(discount) || 0;
   const finalPrice = priceAfterDiscount(product);
+  const savings = numericDiscount > 0 ? Math.max(0, (Number(price) || 0) - finalPrice) : 0;
+  const hasStockField = typeof stock === 'number';
+  const outOfStock = hasStockField && stock <= 0;
+  const lowStock = hasStockField && stock > 0 && stock <= 5;
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -41,49 +45,74 @@ export default function ProductCard({ product, onView, onAddToCart }) {
       tabIndex={0}
       onClick={() => onView?.(product)}
       onKeyDown={handleKeyDown}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-xl hover:shadow-slate-900/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
     >
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100/80 p-4 sm:p-5">
         {image ? (
           <img
             src={image}
             alt={title || 'Product'}
             loading="lazy"
-            className="size-full object-contain transition duration-500 group-hover:scale-105"
+            className={`size-full object-contain transition duration-500 group-hover:scale-105 ${
+              outOfStock ? 'opacity-50 grayscale' : ''
+            }`}
           />
         ) : (
           <PlaceholderIcon />
         )}
+
         {numericDiscount > 0 && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white shadow-md shadow-rose-600/30 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm sm:left-3 sm:top-3 sm:py-1 sm:text-xs">
             -{numericDiscount}%
           </span>
         )}
+
+        {outOfStock ? (
+          <span className="absolute right-2.5 top-2.5 rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white sm:right-3 sm:top-3">
+            Out of stock
+          </span>
+        ) : lowStock ? (
+          <span className="absolute right-2.5 top-2.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 sm:right-3 sm:top-3">
+            Only {stock} left
+          </span>
+        ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-3 sm:gap-3 sm:p-4">
-        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-slate-900 sm:min-h-[2.75rem] sm:text-base">
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-2.5 sm:p-4">
+        {categoryName && (
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
+            {categoryName}
+          </span>
+        )}
+
+        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-slate-900 transition group-hover:text-orange-600 sm:min-h-[2.75rem] sm:text-[15px]">
           {title}
         </h3>
 
-        <div className="mt-auto flex items-end justify-between gap-2 sm:gap-3">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1 sm:gap-3">
           <div className="flex min-w-0 flex-col">
-            <span className="text-base font-bold text-slate-900 sm:text-xl">
+            <span className="text-base font-extrabold text-slate-900 sm:text-lg">
               {money(finalPrice)}
             </span>
             {numericDiscount > 0 && (
-              <span className="text-xs text-slate-400 line-through">{money(price)}</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-slate-400 line-through">{money(price)}</span>
+                {savings > 0 && (
+                  <span className="font-semibold text-emerald-600">Save {money(savings)}</span>
+                )}
+              </div>
             )}
           </div>
 
           <button
             type="button"
+            disabled={outOfStock}
             onClick={(e) => {
               e.stopPropagation();
               onAddToCart?.(product);
             }}
-            aria-label={`Add ${title || 'product'} to cart`}
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 text-white shadow-md shadow-blue-700/25 transition hover:scale-105 hover:from-blue-800 hover:to-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:scale-95 sm:size-11"
+            aria-label={outOfStock ? `${title || 'Product'} is out of stock` : `Add ${title || 'product'} to cart`}
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-500/25 transition hover:scale-105 hover:from-orange-600 hover:to-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none sm:size-10"
           >
             <CartIcon className="size-4 sm:size-5" />
           </button>
