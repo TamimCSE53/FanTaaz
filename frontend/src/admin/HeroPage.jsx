@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { heroGradients } from '../data/seed';
 import { getId } from '../utils/format';
-import { Field, ImageInput, PageHeader, btnDanger, btnPrimary, card, inputClass } from './AdminUI';
+import { Field, ImageInput, PageHeader, btnDanger, btnGhost, btnPrimary, card, inputClass } from './AdminUI';
 
 const defaultGradient = heroGradients?.[0]?.value ?? 'from-blue-700 to-indigo-900';
 
@@ -20,6 +20,7 @@ const emptySlide = () => ({
 export default function HeroPage() {
   const { heroSlides, categories, actions } = useStore();
   const [form, setForm] = useState(emptySlide);
+  const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -27,6 +28,29 @@ export default function HeroPage() {
   const set = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
     if (error) setError('');
+  };
+
+  const startEdit = (slide) => {
+    const slideId = getId(slide);
+    setEditingId(slideId);
+    setForm({
+      id: slideId,
+      eyebrow: slide.eyebrow ?? '',
+      title: slide.title ?? '',
+      subtitle: slide.subtitle ?? '',
+      cta: slide.cta ?? '',
+      categoryId: slide.categoryId ?? '',
+      image: slide.image ?? '',
+      gradient: slide.gradient ?? defaultGradient,
+    });
+    setError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(emptySlide());
+    setError('');
   };
 
   const submit = async (e) => {
@@ -42,15 +66,17 @@ export default function HeroPage() {
     try {
       await actions.saveSlide({
         ...form,
+        ...(editingId ? { id: editingId } : {}),
         title: trimmedTitle,
         eyebrow: form.eyebrow.trim(),
         subtitle: form.subtitle.trim(),
         cta: form.cta.trim(),
         categoryId: form.categoryId || null,
       });
+      setEditingId(null);
       setForm(emptySlide());
     } catch (err) {
-      setError(err?.message || 'Failed to add slide.');
+      setError(err?.message || (editingId ? 'Failed to update slide.' : 'Failed to add slide.'));
     } finally {
       setIsSaving(false);
     }
@@ -62,6 +88,9 @@ export default function HeroPage() {
     setDeletingId(id);
     try {
       await actions.deleteSlide(id);
+      if (String(editingId) === String(id)) {
+        cancelEdit();
+      }
     } catch (err) {
       setError(err?.message || 'Failed to delete slide.');
     } finally {
@@ -156,10 +185,21 @@ export default function HeroPage() {
           />
         </Field>
 
-        <div className="flex flex-wrap items-center gap-4 md:col-span-2">
+        <div className="flex flex-wrap items-center gap-3 md:col-span-2">
           <button type="submit" disabled={isSaving} className={btnPrimary}>
-            {isSaving ? 'Adding...' : 'Add slide'}
+            {isSaving
+              ? editingId
+                ? 'Saving...'
+                : 'Adding...'
+              : editingId
+                ? 'Save changes'
+                : 'Add slide'}
           </button>
+          {editingId && (
+            <button type="button" disabled={isSaving} onClick={cancelEdit} className={btnGhost}>
+              Cancel
+            </button>
+          )}
           {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
         </div>
       </form>
@@ -169,8 +209,12 @@ export default function HeroPage() {
         {heroSlides.map((s) => {
           const slideId = getId(s);
           const isDeleting = deletingId === slideId;
+          const isEditing = String(editingId) === String(slideId);
           return (
-            <div key={slideId} className={`${card} overflow-hidden`}>
+            <div
+              key={slideId}
+              className={`${card} overflow-hidden ${isEditing ? 'ring-2 ring-blue-700' : ''}`}
+            >
               <div className={`relative h-40 bg-gradient-to-br ${s.gradient ?? defaultGradient}`}>
                 {s.image && (
                   <img
@@ -189,14 +233,24 @@ export default function HeroPage() {
                   )}
                   <p className="truncate font-semibold text-slate-900">{s.title}</p>
                 </div>
-                <button
-                  type="button"
-                  disabled={isDeleting}
-                  onClick={() => remove(slideId)}
-                  className={btnDanger}
-                >
-                  {isDeleting ? 'Deleting...' : 'Delete'}
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isDeleting || isSaving}
+                    onClick={() => startEdit(s)}
+                    className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:border-blue-700 hover:text-blue-700 disabled:opacity-50"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={() => remove(slideId)}
+                    className={btnDanger}
+                  >
+                    {isDeleting ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
               </div>
             </div>
           );
