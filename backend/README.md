@@ -1,6 +1,6 @@
-# Wasir Express Backend
+# FanTaaz Backend
 
-Express + MongoDB REST API for Wasir Express.
+Express + MongoDB REST API for FanTaaz.
 
 ## Setup
 

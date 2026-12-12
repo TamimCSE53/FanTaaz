@@ -31,7 +31,7 @@ const PAGES = {
     items: [
       'Payment options: Cash on Delivery, Visa/Mastercard, and bKash.',
       'Order verification: Log in with your email and 6-digit verification code to manage your cart and checkout.',
-      'Need help? Reach us at support@wasirexpress.com.',
+      'Need help? Reach us at support@fantaaz.com.',
     ],
   },
 };

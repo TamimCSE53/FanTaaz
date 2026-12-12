@@ -51,7 +51,7 @@ app.use(sanitizeInput);
 app.get('/', (req, res) => {
   res.json({
     success: true,
-    data: { name: 'Wasir Express API', health: '/health', api: '/api' },
+    data: { name: 'FanTaaz API', health: '/health', api: '/api' },
   });
 });
 

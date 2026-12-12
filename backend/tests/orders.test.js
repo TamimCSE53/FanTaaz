@@ -197,7 +197,7 @@ test('Health and API root endpoints respond with standard envelope', async () =>
 
     const root = await getJson('/api');
     assert.equal(root.status, 200);
-    assert.equal(root.body.data.name, 'Wasir Express API');
+    assert.equal(root.body.data.name, 'FanTaaz API');
 
     const missing = await getJson('/api/does-not-exist');
     assert.equal(missing.status, 404);

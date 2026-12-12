@@ -10,7 +10,7 @@ export default function QrPayPage() {
   return (
     <div className="mx-auto max-w-md py-6">
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Wasir Tech QR Pay</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-blue-700">FanTaaz QR Pay</p>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Payment Summary</h1>
 
         <div className="mt-5 rounded-2xl bg-slate-50 p-4">

@@ -64,8 +64,8 @@ export default function Header({
     <header className="w-full border-b border-slate-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2.5 gap-y-2.5 px-3 py-3 sm:gap-x-3 sm:px-6 md:h-20 md:flex-nowrap md:gap-4 md:py-0">
         {/* Logo (row 1 left on phones, left on desktop) */}
-        <Link to="/" className="order-1 flex shrink-0 items-center" aria-label="Wasir Express home">
-          <img src={logo} alt="Wasir Express" className="h-8 w-auto sm:h-9 md:h-10" />
+        <Link to="/" className="order-1 flex shrink-0 items-center" aria-label="FanTaaz home">
+          <img src={logo} alt="FanTaaz" className="h-8 w-auto sm:h-9 md:h-10" />
         </Link>
 
         {/* Forces mobile/tablet row break so dropdown never jumps beside right-side actions */}

@@ -10,7 +10,7 @@ const linkClass = 'transition hover:text-white';
 const socials = [
   {
     label: 'Facebook',
-    href: 'https://facebook.com/wasirexpress',
+    href: 'https://facebook.com/fantaaz',
     hover: 'hover:bg-[#1877F2]',
     icon: (
       <path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z" />
@@ -18,7 +18,7 @@ const socials = [
   },
   {
     label: 'LinkedIn',
-    href: 'https://linkedin.com/company/wasirexpress',
+    href: 'https://linkedin.com/company/fantaaz',
     hover: 'hover:bg-[#0A66C2]',
     icon: (
       <>
@@ -29,7 +29,7 @@ const socials = [
   },
   {
     label: 'YouTube',
-    href: 'https://youtube.com/@wasirexpress',
+    href: 'https://youtube.com/@fantaaz',
     hover: 'hover:bg-[#FF0000]',
     icon: (
       <>
@@ -48,7 +48,7 @@ const socials = [
   },
   {
     label: 'Email',
-    href: 'mailto:support@wasirexpress.com',
+    href: 'mailto:support@fantaaz.com',
     hover: 'hover:bg-slate-600',
     icon: (
       <>
@@ -104,7 +104,7 @@ export default function Footer() {
         <div>
           <img
             src={logo}
-            alt="Wasir Express"
+            alt="FanTaaz"
             className="h-10 w-auto rounded-xl bg-white p-1.5 object-contain"
           />
           <p className="mt-4 text-sm leading-relaxed">
@@ -152,13 +152,13 @@ export default function Footer() {
         <FooterColumn title="Contact">
           <li>Dhaka, Bangladesh</li>
           <li>+880 1XXX-XXXXXX</li>
-          <li>support@wasirexpress.com</li>
+          <li>support@fantaaz.com</li>
         </FooterColumn>
       </div>
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:justify-between sm:px-6">
-          <p>© {year} Wasir Express. All rights reserved.</p>
+          <p>© {year} FanTaaz. All rights reserved.</p>
           <p>Secure checkout · Fast delivery</p>
         </div>
       </div>

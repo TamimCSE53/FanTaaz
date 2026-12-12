@@ -8,47 +8,47 @@ import { ApiError } from '../utils/ApiError.js';
 
 const PURPOSE_COPY = {
   [OTP_PURPOSES.SIGNUP]: {
-    subject: 'Verify your Wasir Tech account',
+    subject: 'Verify your FanTaaz account',
     action: 'finish creating your account',
   },
   [OTP_PURPOSES.LOGIN]: {
-    subject: 'Your Wasir Tech login code',
+    subject: 'Your FanTaaz login code',
     action: 'finish signing in',
   },
   [OTP_PURPOSES.FORGOT_PASSWORD]: {
-    subject: 'Reset your Wasir Tech password',
+    subject: 'Reset your FanTaaz password',
     action: 'reset your password',
   },
   [OTP_PURPOSES.ADMIN_LOGIN]: {
-    subject: 'Wasir Tech Admin Portal verification code',
+    subject: 'FanTaaz Admin Portal verification code',
     action: 'sign in to the Admin Portal',
   },
 };
 
 const ORDER_STATUS_COPY = {
   [ORDER_STATUS.PROCESSING]: {
-    subject: (num) => `Order ${num} Placed — Wasir Tech`,
+    subject: (num) => `Order ${num} Placed — FanTaaz`,
     heading: 'Order Confirmed',
     message: (num) =>
-      `Thank you for shopping with Wasir Tech! Your order ${num} has been placed and is currently being processed.`,
+      `Thank you for shopping with FanTaaz! Your order ${num} has been placed and is currently being processed.`,
   },
   [ORDER_STATUS.SHIPPED]: {
-    subject: (num) => `Order ${num} Shipped — Wasir Tech`,
+    subject: (num) => `Order ${num} Shipped — FanTaaz`,
     heading: 'Your Order Is On The Way',
     message: (num) =>
       `Good news! Your order ${num} has been shipped and is on its way to your delivery address.`,
   },
   [ORDER_STATUS.DELIVERED]: {
-    subject: (num) => `Order ${num} Delivered — Wasir Tech`,
+    subject: (num) => `Order ${num} Delivered — FanTaaz`,
     heading: 'Order Delivered',
     message: (num) =>
-      `Your order ${num} has been delivered. Thank you for choosing Wasir Tech!`,
+      `Your order ${num} has been delivered. Thank you for choosing FanTaaz!`,
   },
   [ORDER_STATUS.CANCELLED]: {
-    subject: (num) => `Order ${num} Cancelled — Wasir Tech`,
+    subject: (num) => `Order ${num} Cancelled — FanTaaz`,
     heading: 'Order Cancelled',
     message: (num) =>
-      `Your order ${num} has been cancelled. If you have any questions, contact Wasir Tech support.`,
+      `Your order ${num} has been cancelled. If you have any questions, contact FanTaaz support.`,
   },
 };
 
@@ -101,7 +101,7 @@ const parseSender = (mailFrom) => {
   if (match) {
     return { name: match[1].trim(), email: match[2].trim() };
   }
-  return { name: 'Wasir Tech', email: String(mailFrom || '').trim() };
+  return { name: 'FanTaaz', email: String(mailFrom || '').trim() };
 };
 
 const sendViaBrevo = async ({ to, subject, text, html }) => {
@@ -163,14 +163,14 @@ const deliverEmail = async ({ to, subject, text, html }) => {
 
 export const sendOtpEmail = async ({ to, code, purpose }) => {
   const copy = PURPOSE_COPY[purpose] ?? {
-    subject: 'Your Wasir Tech verification code',
+    subject: 'Your FanTaaz verification code',
     action: 'verify your request',
   };
 
-  const text = `Your Wasir Tech verification code is ${code}. Enter this code to ${copy.action}. It expires in 10 minutes.`;
+  const text = `Your FanTaaz verification code is ${code}. Enter this code to ${copy.action}. It expires in 10 minutes.`;
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#0f172a;">
-      <h2 style="margin:0 0 12px;">Wasir Tech</h2>
+      <h2 style="margin:0 0 12px;">FanTaaz</h2>
       <p style="margin:0 0 16px;">Use the verification code below to ${copy.action}:</p>
       <div style="font-size:28px;font-weight:700;letter-spacing:6px;padding:14px 18px;background:#f1f5f9;border-radius:10px;display:inline-block;">
         ${code}
@@ -215,11 +215,11 @@ export const sendOrderStatusEmail = async ({
   const greeting = customerName ? `Hi ${customerName},` : 'Hello,';
   const bodyText = copy.message(orderNumber);
   const itemsText = items.length ? `\n\nItems:\n${formatItemsText(items)}` : '';
-  const text = `${greeting}\n\n${bodyText}${itemsText}\n\nSubtotal: ${formatBdt(subtotal ?? total)}\nShipping: ${formatBdt(shipping ?? 0)}\nTotal: ${formatBdt(total)}\nPayment Status: ${paymentStatus || 'pending'}\n\n— Wasir Tech`;
+  const text = `${greeting}\n\n${bodyText}${itemsText}\n\nSubtotal: ${formatBdt(subtotal ?? total)}\nShipping: ${formatBdt(shipping ?? 0)}\nTotal: ${formatBdt(total)}\nPayment Status: ${paymentStatus || 'pending'}\n\n— FanTaaz`;
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;padding:24px;color:#0f172a;">
-      <h2 style="margin:0 0 8px;color:#1d4ed8;">Wasir Tech</h2>
+      <h2 style="margin:0 0 8px;color:#1d4ed8;">FanTaaz</h2>
       <h3 style="margin:0 0 12px;">${copy.heading}</h3>
       <p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
       <p style="margin:0 0 16px;line-height:1.5;">${escapeHtml(bodyText)}</p>
@@ -252,7 +252,7 @@ export const sendAdminPaymentNotificationEmail = async ({ customer, order }) => 
 
   const paidAmount = order.paidAmount || order.total;
   const productNames = (order.items ?? []).map((i) => `${i.title} (×${i.qty})`).join(', ');
-  const subject = `QR Payment Submitted (${formatBdt(paidAmount)}) — Order ${order.orderNumber} | Wasir Tech`;
+  const subject = `QR Payment Submitted (${formatBdt(paidAmount)}) — Order ${order.orderNumber} | FanTaaz`;
 
   const text = [
     `New QR payment submitted for verification:`,
@@ -275,7 +275,7 @@ export const sendAdminPaymentNotificationEmail = async ({ customer, order }) => 
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a;">
-      <h2 style="margin:0 0 8px;color:#1d4ed8;">Wasir Tech — Payment Verification Needed</h2>
+      <h2 style="margin:0 0 8px;color:#1d4ed8;">FanTaaz — Payment Verification Needed</h2>
       <p style="margin:0 0 14px;line-height:1.5;">
         <strong>${escapeHtml(customer?.name || order.shippingAddress?.fullName || 'Customer')}</strong>
         (${escapeHtml(customer?.email || '—')}) reported a QR payment of

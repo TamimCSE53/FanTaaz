@@ -44,7 +44,7 @@ export default function LoginPage() {
       subtitle="Log in to track orders, save your cart, and check out faster."
       footer={
         <>
-          New to Wasir Express?{' '}
+          New to FanTaaz?{' '}
           <Link to="/signup" className="font-semibold text-blue-700 hover:underline">
             Create an account
           </Link>

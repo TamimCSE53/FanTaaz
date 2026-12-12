@@ -13,7 +13,7 @@ import productRoutes from '../modules/products/product.routes.js';
 const router = Router();
 
 router.get('/', (req, res) => {
-  res.json({ success: true, data: { name: 'Wasir Express API' } });
+  res.json({ success: true, data: { name: 'FanTaaz API' } });
 });
 
 router.use('/auth', authRoutes);

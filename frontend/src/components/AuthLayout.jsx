@@ -23,8 +23,8 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 px-4 py-12">
       <div className="w-full max-w-md">
-        <Link to="/" className="mb-8 flex justify-center" aria-label="Wasir Express home">
-          <img src={logo} alt="Wasir Express" className="h-12 w-auto object-contain" />
+        <Link to="/" className="mb-8 flex justify-center" aria-label="FanTaaz home">
+          <img src={logo} alt="FanTaaz" className="h-12 w-auto object-contain" />
         </Link>
 
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-10">
